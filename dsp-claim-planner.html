@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSP Claim Planner - Wolf Harrold's GitHub Tools</title>
+<meta name="description" content="Check a Disability Support Pension claim against the law, step by step, and build a claim strategy.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3fd1'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23ffd400' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for people with disability: calm, plain, high contrast
+   IDEA a claim folder with 4 tabs, one for each legal test in section 94
+   PICTURE the live claim board: 4 test cards and an impairment points bar with the 20-point line
+   COLOUR light: white ground, royal blue band; dark: rainforest greens with a fern accent and a canopy edge; yellow focus; ratings always carry an icon and a word
+   TYPE Atkinson Hyperlegible (made for low-vision readers), 18px body
+   LAYOUT laptop: steps left, sticky board right; phone: slim status bar, steps, then the board */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1f16);--panel:light-dark(#f2f4f9,#0f2a1f);--card:light-dark(#ffffff,#143528);
+--line:light-dark(#c9d0de,#2d5843);--ink:light-dark(#0d1220,#ecf6ef);--mute:light-dark(#434b5e,#b7cdbf);
+--brand:light-dark(#1f3fd1,#b5e36f);--band:light-dark(#1f3fd1,#0d3b27);--band-ink:#ffffff;--focus:#ffd400;
+--ok:light-dark(#0a7a3b,#6fe0b0);--okbg:light-dark(#e2f4e9,#10392b);
+--warn:light-dark(#8a4b00,#ffc75e);--warnbg:light-dark(#fff0d4,#3a2e10);
+--bad:light-dark(#b3191c,#ff9580);--badbg:light-dark(#fde4e3,#3e1a13);
+--na:light-dark(#2d4bb8,#93d2ff);--nabg:light-dark(#e8edff,#11304a);
+--off:light-dark(#5a6275,#a3baa9);--offbg:light-dark(#eef0f4,#183526);
+--seg1:light-dark(#1f3fd1,#b5e36f);--seg2:light-dark(#5b77ff,#5fc58a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html{font-size:100%;scroll-padding-top:80px}
+html.t2{font-size:112.5%}
+html.t3{font-size:125%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 6px #000}
+.skip{position:absolute;left:-999px;top:8px;background:var(--focus);color:#000;padding:10px 14px;z-index:9}
+.skip:focus{left:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.hdr{background:var(--band);color:var(--band-ink);padding:28px 0 24px}
+.hdr .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.hdr h1{font-size:clamp(2rem,4.4vw,2.9rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.hdr p{margin:0;max-width:62ch;font-size:1.1rem}
+.back{display:inline-block;color:var(--band-ink);font-weight:700;margin:0 0 6px;padding:10px 0;text-underline-offset:3px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tools button{background:transparent;color:var(--band-ink);border:2px solid #ffffffb0;border-radius:10px;padding:8px 12px;font:inherit;font-size:.95rem;min-height:44px;cursor:pointer}
+.tools button:hover{background:#ffffff22}
+.hdr{position:relative}
+:root[data-theme=dark] .hdr{padding-bottom:52px;background:var(--band) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 L0 12 Q20.0 0 40 12 Q60.0 4 80 12 Q100.0 0 120 12 Q140.0 4 160 12 Q180.0 0 200 12 Q220.0 4 240 12 Q260.0 0 280 12 Q300.0 4 320 12 L300 30 Z' fill='%231b5a3b'/%3E%3Cpath d='M0 30 L0 20 Q15.0 6 30 20 Q45.0 10 60 20 Q75.0 6 90 20 Q105.0 10 120 20 Q135.0 6 150 20 Q165.0 10 180 20 Q195.0 6 210 20 Q225.0 10 240 20 Q255.0 6 270 20 Q285.0 10 300 20 L300 30 Z' fill='%230f2a1f'/%3E%3C/svg%3E") repeat-x left bottom/300px 30px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hdr{padding-bottom:52px;background:var(--band) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 L0 12 Q20.0 0 40 12 Q60.0 4 80 12 Q100.0 0 120 12 Q140.0 4 160 12 Q180.0 0 200 12 Q220.0 4 240 12 Q260.0 0 280 12 Q300.0 4 320 12 L300 30 Z' fill='%231b5a3b'/%3E%3Cpath d='M0 30 L0 20 Q15.0 6 30 20 Q45.0 10 60 20 Q75.0 6 90 20 Q105.0 10 120 20 Q135.0 6 150 20 Q165.0 10 180 20 Q195.0 6 210 20 Q225.0 10 240 20 Q255.0 6 270 20 Q285.0 10 300 20 L300 30 Z' fill='%230f2a1f'/%3E%3C/svg%3E") repeat-x left bottom/300px 30px}}
+.priv{background:var(--panel);border-bottom:1px solid var(--line)}
+.priv .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;padding-top:12px;padding-bottom:12px;font-size:1rem}
+.priv b{color:var(--ink)}
+.exbar{background:var(--warnbg);color:var(--ink);border-bottom:2px solid var(--warn)}
+.exbar .wrap{padding-top:10px;padding-bottom:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:40px}
+@media(min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 390px}.mini{display:none!important}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.steps button{font:inherit;font-size:.95rem;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:44px;cursor:pointer}
+.steps button[aria-current=step]{background:var(--brand);border-color:var(--brand);color:var(--bg);font-weight:700}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.step h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+.step>p.lead{margin:0 0 20px;color:var(--mute);max-width:65ch}
+fieldset{border:0;margin:0 0 22px;padding:0}
+legend,.lbl{font-weight:700;margin-bottom:8px;display:block;padding:0}
+.hint{display:block;color:var(--mute);font-size:1rem;margin:-4px 0 10px;max-width:65ch}
+.opts{display:grid;gap:8px}
+.opts label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px}
+.opts label:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--card))}
+.opts input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--brand)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+input[type=number],input[type=text],input[type=date],input[type=month],select,textarea{font:inherit;font-size:1rem;width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:140px;resize:vertical}
+.field{margin-bottom:18px}
+.nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.btn{font:inherit;font-weight:700;border-radius:12px;padding:11px 20px;min-height:48px;cursor:pointer;border:2px solid var(--brand);background:var(--card);color:var(--brand)}
+.btn.pri{background:var(--brand);color:var(--bg)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.cond{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.cond h3{margin:0 0 12px;font-size:1.25rem;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.cond .ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.tdesc{font-size:1rem;color:var(--mute);margin-top:6px}
+.board{position:relative}
+@media(min-width:980px){.board{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}}
+.bcard{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:20px}
+.bcard h2{font-size:1.45rem;line-height:1.15;margin:0 0 4px}
+.bcard>p{margin:0 0 14px;color:var(--mute);font-size:1rem}
+.test{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px;border-radius:12px;margin-bottom:8px;border-left:6px solid var(--off);background:var(--offbg)}
+.test .ic{grid-row:span 2;width:30px;height:30px}
+.test b{font-size:1.02rem}
+.test span{font-size:.98rem}
+.s-strong{border-color:var(--ok);background:var(--okbg)}.s-strong .ic{color:var(--ok)}
+.s-needs{border-color:var(--warn);background:var(--warnbg)}.s-needs .ic{color:var(--warn)}
+.s-gap{border-color:var(--bad);background:var(--badbg)}.s-gap .ic{color:var(--bad)}
+.s-na{border-color:var(--na);background:var(--nabg)}.s-na .ic{color:var(--na)}
+.s-none .ic{color:var(--off)}
+.word{font-weight:700;white-space:nowrap}
+.meter{margin:16px 0 6px}
+.mtop{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.mtop .big{font-size:1.9rem;line-height:1}
+.bar{position:relative;height:34px;background:var(--offbg);border:2px solid var(--line);border-radius:10px;margin-top:8px;display:flex;overflow:hidden}
+.bar i{display:block;height:100%;border-right:2px solid var(--card)}
+.bar i:nth-child(odd){background:var(--seg1)}.bar i:nth-child(even){background:var(--seg2)}
+.line20{position:absolute;top:-6px;bottom:-6px;width:0;border-left:3px dashed var(--ink)}
+.mlab{display:flex;justify-content:space-between;font-size:.92rem;color:var(--mute);margin-top:6px;gap:8px}
+.legend{list-style:none;margin:8px 0 0;padding:0;font-size:.95rem;display:grid;gap:2px}
+.next{margin:14px 0 0;padding-left:1.3em;font-size:1rem}
+.next li{margin-bottom:6px}
+.mini{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:6px max(4vw,16px);display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center}
+.mini .chip{font-size:.82rem;padding:4px 8px;flex:none}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:.9rem;font-weight:700;border-radius:999px;padding:5px 10px;border:2px solid var(--off);background:var(--offbg);white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.chip.s-strong{color:var(--ok)}.chip.s-needs{color:var(--warn)}.chip.s-gap{color:var(--bad)}.chip.s-na{color:var(--na)}
+.mini .seeplan{flex:none;margin-left:auto;font:inherit;font-size:.95rem;font-weight:700;color:var(--brand);background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer}
+.res{background:var(--card);border:2px solid var(--line);border-left-width:8px;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.res h3{margin:0 0 6px;font-size:1.2rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.res h3 svg{width:26px;height:26px}
+.res ul{margin:6px 0;padding-left:1.25em}
+.res .law{font-size:.92rem;color:var(--mute);margin:8px 0 0}
+.res.s-strong{border-left-color:var(--ok)}.res.s-needs{border-left-color:var(--warn)}.res.s-gap{border-left-color:var(--bad)}.res.s-na{border-left-color:var(--na)}.res.s-none{border-left-color:var(--off)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:1rem}
+th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:700}
+.num{text-align:right;white-space:nowrap}
+.drop{border:3px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:var(--card)}
+.drop.over{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--card))}
+.docs{list-style:none;padding:0;margin:14px 0}
+.docs li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.docs small{color:var(--mute);display:block}
+.note{background:var(--nabg);border-left:6px solid var(--na);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:1rem}
+.warnbox{background:var(--warnbg);border-left:6px solid var(--warn);border-radius:10px;padding:12px 14px;margin:14px 0}
+.ai{border:2px solid var(--brand);border-radius:16px;padding:18px;margin-top:22px;background:var(--card)}
+.ai h3{margin:0 0 6px;font-size:1.3rem}
+.status{font-weight:700;margin:10px 0}
+.status[data-busy]::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--brand);margin-right:10px;animation:pulse 1.2s ease-in-out infinite;vertical-align:-1px}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.status[data-busy]::before{animation:none}}
+.out h4{margin:18px 0 6px;font-size:1.12rem}
+.out p,.out li{max-width:72ch}
+pre.raw{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:12px;border-radius:10px;font-size:.95rem}
+.exp{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.band{padding:clamp(28px,4vw,56px) 0;border-top:1px solid var(--line)}
+.band.alt{background:var(--panel)}
+.band h2{font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.1;margin:0 0 14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tcard h3{margin:0 0 6px;font-size:1.15rem}
+.tcard p{margin:0;font-size:1rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:14px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.small{font-size:.95rem;color:var(--mute)}
+footer{background:var(--band);color:var(--band-ink);padding:22px 0;font-size:1rem}
+footer a{color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.hdr .wrap{grid-template-columns:minmax(0,1fr)}.tools{justify-content:flex-start}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l) ": ";font-weight:700}}
+@media print{.hdr .tools,.priv,.steps,.nav,.mini,.board,.ai button,.exp,.band,footer,.skip,.exbar{display:none!important}.step{display:block!important;border:0;background:#fff}.layout{display:block}body{font-size:12pt;color:#000;background:#fff}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the questions</a>
+<header class="hdr">
+ <div class="wrap">
+  <div>
+   <a class="back" href="index.html">← Finance and Taxation</a>
+   <h1>DSP Claim Planner</h1>
+   <p>Check a Disability Support Pension claim against the law, one step at a time. At the end, get a rating for each legal test and a claim strategy.</p>
+  </div>
+  <div class="tools" role="group" aria-label="Page settings">
+   <button type="button" id="tSize" aria-label="Change the text size">Text size: Normal</button>
+   <button type="button" id="tTheme" aria-label="Change the colour theme">Theme: Auto</button>
+   <button type="button" id="tEx">Show an example</button>
+   <button type="button" id="tClear">Clear all</button>
+  </div>
+ </div>
+</header>
+<div class="priv"><div class="wrap">
+ <span><b>Private.</b> Your answers and documents stay in this browser. Nothing is saved. Close the page to remove them.</span>
+ <span><b>Not legal advice.</b> This tool explains the law. For advice, talk to a legal service or an advocate.</span>
+</div></div>
+<div class="exbar" id="exbar" hidden><div class="wrap"><b>Example only.</b> <span>These answers are made up, to show how the tool works.</span> <button type="button" class="btn" id="exOff">Clear the example</button></div></div>
+<div class="mini" id="mini" aria-label="Claim status"></div>
+
+<div class="wrap layout">
+ <main id="main">
+  <ol class="steps" id="steps" aria-label="Steps"></ol>
+
+  <section class="step" data-step="1" aria-labelledby="h1s">
+   <h2 id="h1s" tabindex="-1">About You</h2>
+   <p class="lead">Start with the basic rules. Section 94 of the Social Security Act 1991 sets an age rule and a residence rule.</p>
+   <div class="field"><label class="lbl" for="age">Your age in years</label><input id="age" data-k="age" type="number" min="0" max="120" inputmode="numeric" style="max-width:12rem"></div>
+   <fieldset><legend>Your residence in Australia</legend>
+    <div class="opts">
+     <label><input type="radio" name="res" data-k="res" value="res10">I have lived in Australia as a resident for 10 years or more, with 5 years in a row</label>
+     <label><input type="radio" name="res" data-k="res" value="while">Less than 10 years, but my condition stopped me working while I lived here as a resident</label>
+     <label><input type="radio" name="res" data-k="res" value="refugee">I am a refugee or former refugee</label>
+     <label><input type="radio" name="res" data-k="res" value="agree">I lived or worked in a country that has a social security agreement with Australia</label>
+     <label><input type="radio" name="res" data-k="res" value="unsure">I am not sure</label>
+     <label><input type="radio" name="res" data-k="res" value="non">I am not an Australian resident</label>
+    </div>
+   </fieldset>
+   <div class="field"><label class="lbl" for="pay">Your Centrelink payment now</label>
+    <select id="pay" data-k="pay"><option value="">Choose one</option><option value="none">No payment</option><option value="jsp">JobSeeker Payment</option><option value="ya">Youth Allowance</option><option value="pp">Parenting Payment</option><option value="other">Another payment</option></select>
+    <span class="hint">If you get no payment, you can claim JobSeeker Payment while Centrelink assesses your DSP claim.</span></div>
+   <div class="nav"><span></span><button class="btn pri" data-go="2">Next: Fast Track</button></div>
+  </section>
+
+  <section class="step" data-step="2" aria-labelledby="h2s" hidden>
+   <h2 id="h2s" tabindex="-1">Fast Track Check</h2>
+   <p class="lead">Some conditions qualify on 'manifest' (obvious) grounds. Centrelink then does not need a full points assessment. Tick any that apply. Your medical evidence must confirm it.</p>
+   <fieldset><legend>Do any of these apply to you?</legend>
+    <div class="opts">
+     <label><input type="checkbox" data-k="manifest" data-multi="1" value="blind">I am permanently blind</label>
+     <label><input type="checkbox" data-k="manifest" data-multi="1" value="nursing">I need nursing home level care, or palliative care</label>
+     <label><input type="checkbox" data-k="manifest" data-multi="1" value="terminal">I have a terminal illness, with a life expectancy of less than 2 years</label>
+     <label><input type="checkbox" data-k="manifest" data-multi="1" value="iq">I have an intellectual disability with an assessed IQ of less than 70</label>
+     <label><input type="checkbox" data-k="manifest" data-multi="1" value="hiv">I have category 4 HIV/AIDS</label>
+     <label><input type="checkbox" data-k="manifest" data-multi="1" value="tpi">I get the DVA Disability Compensation Payment at the Special Rate (TPI)</label>
+    </div>
+   </fieldset>
+   <p class="small">For a terminal illness, Centrelink has a separate claim form (SA494).</p>
+   <div class="nav"><button class="btn" data-go="1">Back</button><button class="btn pri" data-go="3">Next: Conditions</button></div>
+  </section>
+
+  <section class="step" data-step="3" aria-labelledby="h3s" hidden>
+   <h2 id="h3s" tabindex="-1">Your Conditions</h2>
+   <p class="lead">Add each condition that affects your ability to work. Centrelink rates what you cannot do, not the name of the condition. Each Impairment Table gives 0, 5, 10, 20 or 30 points. The law needs 20 points or more.</p>
+   <div class="note">Pain during an activity counts as not able to do it. Think about what you can do reliably, every work day, not on a good day.</div>
+   <div id="conds"></div>
+   <button type="button" class="btn" id="addCond">Add another condition</button>
+   <div class="nav"><button class="btn" data-go="2">Back</button><button class="btn pri" data-go="4">Next: Work</button></div>
+  </section>
+
+  <section class="step" data-step="4" aria-labelledby="h4s" hidden>
+   <h2 id="h4s" tabindex="-1">Work and Training</h2>
+   <p class="lead">The law asks if your condition stops you working 15 hours or more each week in the next 2 years. 'Work' means any work in Australia at minimum wage or more. Centrelink does not look at the jobs in your area.</p>
+   <fieldset><legend>Do you work now?</legend>
+    <div class="opts"><label><input type="radio" name="working" data-k="working" value="no">No</label><label><input type="radio" name="working" data-k="working" value="yes">Yes</label></div>
+   </fieldset>
+   <div class="field" id="hoursF"><label class="lbl" for="hours">Hours of work each week</label><input id="hours" data-k="hours" type="number" min="0" max="80" inputmode="numeric" style="max-width:12rem"></div>
+   <fieldset><legend>Could you work 15 hours or more each week in the next 2 years?</legend>
+    <span class="hint">Think about any job you have the skills for, without new training.</span>
+    <div class="opts"><label><input type="radio" name="can15" data-k="can15" value="no">No, my condition stops me</label><label><input type="radio" name="can15" data-k="can15" value="yes">Yes, I think so</label><label><input type="radio" name="can15" data-k="can15" value="unsure">I am not sure</label></div>
+   </fieldset>
+   <fieldset><legend>Could training let you work 15 hours a week within 2 years?</legend>
+    <span class="hint">Only count training that a person without your condition could finish in 2 years or less.</span>
+    <div class="opts"><label><input type="radio" name="retrain" data-k="retrain" value="no">No, my condition stops me training or working after training</label><label><input type="radio" name="retrain" data-k="retrain" value="yes">Yes, I think so</label><label><input type="radio" name="retrain" data-k="retrain" value="unsure">I am not sure</label></div>
+   </fieldset>
+   <div class="nav"><button class="btn" data-go="3">Back</button><button class="btn pri" data-go="5">Next: Program of Support</button></div>
+  </section>
+
+  <section class="step" data-step="5" aria-labelledby="h5s" hidden>
+   <h2 id="h5s" tabindex="-1">Program of Support</h2>
+   <p class="lead">Most people must take part in a program of support for 18 months in the 3 years before they claim. You do not need this if one Impairment Table gives you 20 points (a 'severe impairment'), or if the fast track applies.</p>
+   <div class="field"><label class="lbl" for="prov">Your employment program</label>
+    <select id="prov" data-k="prov"><option value="">Choose one</option><option value="wfa">Workforce Australia</option><option value="iea">Inclusive Employment Australia</option><option value="des">Disability Employment Services (before November 2025)</option><option value="ade">Australian Disability Enterprise (supported employment)</option><option value="pp">Parent Pathways or ParentsNext</option><option value="raes">Remote Australia Employment Service or CDP</option><option value="other">Another government-funded program</option><option value="none">I am not in a program</option></select></div>
+   <div class="field"><label class="lbl" for="months">Months you took part actively in the last 3 years</label>
+    <span class="hint">Do not count months with an exemption, a suspension, or no contact with your provider. Your provider can give you your record.</span>
+    <input id="months" data-k="months" type="number" min="0" max="36" inputmode="numeric" style="max-width:12rem"></div>
+   <fieldset><legend>Did your program stop early only because your condition stopped you improving?</legend>
+    <div class="opts"><label><input type="radio" name="early" data-k="early" value="no">No</label><label><input type="radio" name="early" data-k="early" value="yes">Yes</label><label><input type="radio" name="early" data-k="early" value="unsure">Not sure</label></div>
+   </fieldset>
+   <fieldset><legend>Are you still in the program, but your condition stops you improving?</legend>
+    <div class="opts"><label><input type="radio" name="stuck" data-k="stuck" value="no">No</label><label><input type="radio" name="stuck" data-k="stuck" value="yes">Yes</label><label><input type="radio" name="stuck" data-k="stuck" value="unsure">Not sure</label></div>
+   </fieldset>
+   <div class="nav"><button class="btn" data-go="4">Back</button><button class="btn pri" data-go="6">Next: Last Claim</button></div>
+  </section>
+
+  <section class="step" data-step="6" aria-labelledby="h6s" hidden>
+   <h2 id="h6s" tabindex="-1">Your Last Claim</h2>
+   <p class="lead">If you claimed DSP before, the result changes the plan. A time limit of 13 weeks can apply.</p>
+   <fieldset><legend>Did you claim DSP before?</legend>
+    <div class="opts">
+     <label><input type="radio" name="last" data-k="last" value="no">No, this is my first claim</label>
+     <label><input type="radio" name="last" data-k="last" value="rejected">Yes, and Centrelink rejected it</label>
+     <label><input type="radio" name="last" data-k="last" value="nodecision">Yes, but I did not get a decision</label>
+     <label><input type="radio" name="last" data-k="last" value="withdrawn">Yes, but I stopped or withdrew it</label>
+     <label><input type="radio" name="last" data-k="last" value="unsure">I am not sure what happened</label>
+    </div>
+   </fieldset>
+   <div id="lastMore">
+    <div class="row2">
+     <div class="field"><label class="lbl" for="lastDate">Date on the decision letter</label><input id="lastDate" data-k="lastDate" type="date"></div>
+     <div class="field"><label class="lbl" for="lastReason">Reason Centrelink gave</label>
+      <select id="lastReason" data-k="lastReason"><option value="">Choose one</option><option value="evidence">Not enough medical evidence</option><option value="points">Fewer than 20 points</option><option value="pos">No program of support</option><option value="stable">Condition not stabilised, or more treatment could help</option><option value="work">You could work 15 hours a week</option><option value="other">Another reason</option><option value="unknown">I do not know</option></select></div>
+    </div>
+   </div>
+   <div class="nav"><button class="btn" data-go="5">Back</button><button class="btn pri" data-go="7">Next: Documents</button></div>
+  </section>
+
+  <section class="step" data-step="7" aria-labelledby="h7s" hidden>
+   <h2 id="h7s" tabindex="-1">Your Documents</h2>
+   <p class="lead">Add your medical documents: GP letters, specialist reports, scan reports and old Centrelink letters. Claude reads them when it writes your strategy. They are not saved.</p>
+   <div class="drop" id="drop">
+    <p style="margin:0 0 12px"><b>Drag files here, or choose them.</b><br><span class="small">PDF, text files and photos of pages (JPG, PNG, WebP).</span></p>
+    <label class="btn pri" for="file" style="display:inline-block">Choose files</label>
+    <input id="file" type="file" multiple accept=".pdf,.txt,.md,application/pdf,text/plain,image/jpeg,image/png,image/webp,image/gif" class="sr">
+   </div>
+   <p class="small" id="imgNote"></p>
+   <ul class="docs" id="docs" aria-live="polite"></ul>
+   <div class="field"><label class="lbl" for="paste">Or paste text from a letter or report</label><textarea id="paste" data-k="paste" placeholder="Paste text here"></textarea></div>
+   <div class="warnbox">You can black out names, dates of birth, addresses, Medicare numbers and Centrelink numbers first. Claude does not need them.</div>
+   <div class="nav"><button class="btn" data-go="6">Back</button><button class="btn pri" data-go="8">Next: Your Plan</button></div>
+  </section>
+
+  <section class="step" data-step="8" aria-labelledby="h8s" hidden>
+   <h2 id="h8s" tabindex="-1">Your Plan</h2>
+   <p class="lead">This is how your answers line up against each legal test. It is an estimate from your answers. Centrelink decides from your evidence.</p>
+   <div id="plan"></div>
+   <div class="ai" id="ai">
+    <h3>Claim Strategy From Claude</h3>
+    <p style="margin:0">Claude reads your answers and documents against the law, then writes a strategy: a rating for each test, what to ask each doctor, and your next steps.</p>
+    <p class="small" id="aiNote">Checking if Claude is available here.</p>
+    <div class="exp"><button type="button" class="btn pri" id="aiGo" hidden>Write my strategy</button><button type="button" class="btn bad" id="aiStop" hidden>Stop</button></div>
+    <p class="status" id="aiStatus" role="status"></p>
+    <div class="out" id="aiOut"></div>
+   </div>
+   <div class="exp"><button type="button" class="btn" id="dl" hidden>Download the plan</button><button type="button" class="btn" id="cp">Copy the plan</button><button type="button" class="btn" id="pr" hidden>Print</button></div>
+   <p class="status" id="expStatus" role="status"></p>
+   <textarea id="cpBox" readonly hidden aria-label="Plan text to copy"></textarea>
+   <div class="nav"><button class="btn" data-go="7">Back</button><button class="btn" data-go="1">Start again from step 1</button></div>
+  </section>
+ </main>
+
+ <aside class="board" aria-label="Your claim against the law">
+  <div class="bcard">
+   <h2>Your Claim Against the Law</h2>
+   <p>Updates as you answer.</p>
+   <div id="tests"></div>
+   <div class="meter">
+    <div class="mtop"><span>Impairment points</span><span><span class="big" id="ptsBig">0</span> of 20</span></div>
+    <div class="bar" id="bar" role="img" aria-label="Impairment points"></div>
+    <div class="mlab"><span>0</span><span id="mMax">30</span></div>
+    <ul class="legend" id="legend"></ul>
+   </div>
+   <b>Next actions</b>
+   <ol class="next" id="next"></ol>
+  </div>
+ </aside>
+</div>
+
+<section class="band alt" id="law" aria-labelledby="lawh">
+ <div class="wrap">
+  <h2 id="lawh">How the Law Works</h2>
+  <p style="max-width:70ch;margin:0 0 18px">Centrelink must apply section 94 of the Social Security Act 1991. A claim succeeds only if it meets every test below.</p>
+  <div class="cols">
+   <div class="tcard"><h3>1. Basic Rules</h3><p>You are 15 years and 9 months or older and under Age Pension age (67). You meet the residence rules. You meet the income and assets tests.</p></div>
+   <div class="tcard"><h3>2. Impairment Points</h3><p>Your conditions give 20 points or more under the Impairment Tables (2023). Each condition must be diagnosed, reasonably treated, stabilised and likely to last more than 2 years.</p></div>
+   <div class="tcard"><h3>3. Inability to Work</h3><p>Your condition stops you working 15 hours or more each week in the next 2 years. Training also cannot get you there in 2 years.</p></div>
+   <div class="tcard"><h3>4. Program of Support</h3><p>18 months of active participation in the 36 months before you claim. Not needed if one table gives you 20 points (s 94(3B)).</p></div>
+  </div>
+  <details><summary>Key rules that decide many claims</summary>
+   <ul>
+    <li><b>The assessment window.</b> Centrelink judges your condition on the day you claim and in the 13 weeks after. Later evidence counts only if it shows your condition in that window. If you get worse later, make a new claim (Social Security (Administration) Act 1999, Schedule 2; Re Bobera [2012] AATA 922).</li>
+    <li><b>The claim date.</b> If you contact Centrelink and then lodge within 14 days, the claim date can be the date of contact (Social Security (Administration) Act 1999, s 13).</li>
+    <li><b>Reasonable treatment.</b> Treatment is reasonable only if it is accessible, at a reasonable cost, regular, with a high success rate and low risk (Impairment Tables 2023, s 8(7)). Your condition can be stabilised without high-risk treatment.</li>
+    <li><b>The program of support is strict.</b> Tribunals cannot waive it. It does not matter if nobody told you about it (Kumar v Secretary [2017] FCA 158). The full 18 months must be complete before you claim.</li>
+    <li><b>What the program record must show.</b> Since 27 March 2026, the Active Participation Determination 2026 asks for the provider, dates, reasons for stopping, gaps and the reasons for them, activities and contact (s 8(6)). Months with an exemption or suspension do not count (s 9).</li>
+    <li><b>Work means the open labour market.</b> Centrelink must ask if an ordinary employer would take you on, not a kind or 'benign' employer. Unreliability from fatigue, migraine or mental illness can mean you cannot work (Re Panke [1981] AATA 65; Re Lin [2012] AATA 663).</li>
+    <li><b>What Centrelink must ignore.</b> The jobs in your area, the training on offer, employers' attitudes, and your job preferences (s 94(3); Re Thomson [2016] AATA 194).</li>
+    <li><b>The assessment report is not the final word.</b> A Job Capacity Assessment is a recommendation. A tribunal can prefer your treating doctors' evidence (Re Eid [2013] AATA 558).</li>
+   </ul>
+  </details>
+  <details><summary>The 15 Impairment Tables</summary>
+   <div class="scroll"><table class="stack"><thead><tr><th>Table</th><th>Used when a condition affects</th></tr></thead><tbody id="tblRef"></tbody></table></div>
+  </details>
+  <details><summary>Medical evidence that Centrelink needs</summary>
+   <ul>
+    <li>Each document gives the diagnosis, the date of diagnosis, current symptoms, past, current and planned treatment, the effect on your day, and the health professional's name, qualification and contact details.</li>
+    <li>Your own statements are not medical evidence. Centrelink does not get the evidence for you.</li>
+    <li>Mental health: a psychiatrist's diagnosis, or a psychologist's report that supports your GP's diagnosis.</li>
+    <li>Vision: an ophthalmologist. Hearing or balance: an audiologist or an ear, nose and throat specialist. Intellectual disability: a psychologist's assessment.</li>
+    <li>Check any document that is more than 2 years old. It may not be current.</li>
+    <li>Forms: SA466 (claim), SA478 (checklist for your doctor), SA472 (consent for Centrelink to talk to your doctors).</li>
+   </ul>
+  </details>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="helph">
+ <div class="wrap">
+  <h2 id="helph">If Centrelink Says No, and Where to Get Help</h2>
+  <div class="cols">
+   <div class="tcard"><h3>Ask for an Explanation</h3><p>Call Centrelink and ask why. Ask for the Job Capacity Assessment report and the points for each table.</p></div>
+   <div class="tcard"><h3>Formal Review</h3><p>An Authorised Review Officer looks at the decision again. It is free. Ask within 13 weeks to keep your pay from the claim date.</p></div>
+   <div class="tcard"><h3>Administrative Review Tribunal</h3><p>Apply after the formal review. There is no fee. Apply within 13 weeks for backpay. Phone 1800 228 333.</p></div>
+  </div>
+  <div class="scroll" style="margin-top:20px"><table class="stack"><thead><tr><th>Help</th><th>What it does</th><th>Contact</th></tr></thead><tbody>
+   <tr><td data-l="Help">Centrelink disability line</td><td data-l="What it does">Help with your claim, and help when evidence is hard to get</td><td data-l="Contact" class="num">132 717</td></tr>
+   <tr><td data-l="Help">Disability Gateway</td><td data-l="What it does">Finds a free disability advocate near you</td><td data-l="Contact" class="num">1800 643 787</td></tr>
+   <tr><td data-l="Help">Victoria Legal Aid</td><td data-l="What it does">Free legal information about DSP, with a claim checklist</td><td data-l="Contact"><a href="https://www.legalaid.vic.gov.au/disability-support-pension">legalaid.vic.gov.au</a></td></tr>
+   <tr><td data-l="Help">Administrative Review Tribunal</td><td data-l="What it does">Reviews Centrelink decisions after a formal review</td><td data-l="Contact" class="num">1800 228 333</td></tr>
+  </tbody></table></div>
+  <details><summary>Sources (law checked Thursday 3 December 2026)</summary>
+   <ul class="small">
+    <li><a href="https://www.legislation.gov.au/F2023L00188/asmade/text">Social Security (Tables for the Assessment of Work-related Impairment for Disability Support Pension) Determination 2023</a></li>
+    <li><a href="https://www.legislation.gov.au/F2026L00378/asmade/text">Social Security (Requirements and Guidelines for Disability Support Pension Active Participation) Determination 2026</a></li>
+    <li><a href="https://www.legislation.gov.au/C2004A00580/latest/text">Social Security (Administration) Act 1999</a></li>
+    <li><a href="https://guides.dss.gov.au/social-security-guide/3/6/2/112">Social Security Guide 3.6.2.112: Continuing inability to work</a></li>
+    <li><a href="https://guides.dss.gov.au/social-security-guide/1/1/d/140">Social Security Guide 1.1.D.140: Diagnosed, reasonably treated and stabilised</a></li>
+    <li><a href="https://guides.dss.gov.au/social-security-guide/3/6/3/40">Social Security Guide 3.6.3.40: Table 4, Spinal Function</a></li>
+    <li><a href="https://www.dss.gov.au/disability-and-carers-benefits-payments/impairment-tables-for-disability-support-pension">DSS: Impairment Tables for DSP</a></li>
+    <li><a href="https://www.servicesaustralia.gov.au/sites/default/files/2026-11/15275-2611.pdf">Services Australia: Program of Support rejection reasons explained (November 2026)</a></li>
+    <li><a href="https://www.servicesaustralia.gov.au/residence-rules-for-disability-support-pension">Services Australia: DSP residence rules</a></li>
+    <li><a href="https://www.servicesaustralia.gov.au/reviews-and-appeals-centrelink-decision">Services Australia: Reviews and appeals</a></li>
+    <li><a href="https://www.judgments.fedcourt.gov.au/judgments/Judgments/fca/single/2022/2022fca1242">Federal Court 2022 FCA 1242 (text of section 94)</a></li>
+    <li>Social Security Commentary, Part 2.3 Disability Support Pension (Senate inquiry into the purpose, intent and adequacy of the DSP, Submission 113, Attachment 3). Used for tribunal decisions. It is dated 2021, before the 2023 Impairment Tables.</li>
+   </ul>
+  </details>
+ </div>
+</section>
+
+<footer><div class="wrap">Part of <a href="index.html">Wolf Harrold's GitHub Tools - Finance and Taxation</a>. General information about Australian law, not legal advice. Law checked Thursday 3 December 2026.</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uniq=a=>[...new Set(a)];
+const TABLES=[[1,'Physical Exertion and Stamina','Effort and stamina: heart, lung, fatigue and similar conditions'],[2,'Upper Limb Function','Use of the arms, hands and fingers'],[3,'Lower Limb Function','Walking, standing, stairs and using transport'],[4,'Spinal Function','Bending or turning the back, trunk or neck'],[5,'Mental Health Function','A diagnosed mental health condition'],[6,'Alcohol, Drug and Other Substance Use','A diagnosed condition from harmful substance use'],[7,'Brain Function','A diagnosed neurological or cognitive condition'],[8,'Communication Function','Speaking, understanding and being understood'],[9,'Intellectual Function','Low intellectual function (IQ 70 to 85) that began before age 18'],[10,'Digestive and Reproductive Function','The digestive or reproductive system'],[11,'Hearing and Other Functions of the Ear','Hearing or balance'],[12,'Visual Function','Vision'],[13,'Continence Function','Bladder or bowel incontinence'],[14,'Functions of the Skin','Skin disorders or skin injury'],[15,'Functions of Consciousness','Loss of consciousness, for example epilepsy']];
+const LEVELS=[['0','No or minimal difficulty (0 points)'],['5','Mild difficulty (5 points)'],['10','Moderate difficulty (10 points)'],['20','Severe difficulty (20 points)'],['30','Extreme difficulty, or not able to do it (30 points)']];
+const BY=[['gp','My GP'],['spec','A medical specialist'],['psychiatrist','A psychiatrist'],['psychologist','A psychologist'],['none','Nobody yet']];
+const LASTS=[['yes','Yes, more than 2 years'],['no','No'],['unsure','Not sure']];
+const TREAT=[['done','Treatment is finished, or more treatment will not help much'],['cannot','I cannot have the treatment, for a medical or other strong reason'],['helping','I am having treatment that may help a lot in the next 2 years'],['waiting','I am waiting for treatment that may help a lot, for example surgery'],['unsure','Not sure']];
+const EV=[['gp','GP letter or health summary'],['spec','Specialist report'],['test','Scan or test report'],['allied','Physio, OT or psychologist report'],['hosp','Hospital records']];
+const SPEC={5:{ok:c=>['psychiatrist','psychologist'].includes(c.by),issue:'Mental health conditions need a psychiatrist or a psychologist.',fix:"Get a psychiatrist's diagnosis, or a psychologist's report that supports your GP's diagnosis."},9:{ok:c=>c.by==='psychologist',issue:'Intellectual disability needs a psychologist.',fix:"Get a psychologist's assessment of intellectual function and adaptive behaviour."},11:{ok:c=>c.by==='spec'||c.ev.includes('spec'),issue:'Hearing and balance conditions need a specialist.',fix:'Get a report from an audiologist or an ear, nose and throat specialist.'},12:{ok:c=>c.by==='spec'||c.ev.includes('spec'),issue:'Vision conditions need a specialist.',fix:'Get a report from an ophthalmologist.'}};
+const WORD={strong:'Strong',needs:'Needs work',gap:'Gap',none:'Not started',na:'Not needed'};
+const ICON={strong:'<path d="M6 13l4 4 8-9"/>',needs:'<path d="M12 7v6M12 16.5v.5"/>',gap:'<path d="M8 8l8 8M16 8l-8 8"/>',none:'<path d="M8 12h8"/>',na:'<path d="M7 12h10M13 8l4 4-4 4"/>'};
+const icon=s=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.5" stroke-width="1.8"/>${ICON[s]}</svg>`;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const newCond=()=>({id:uid(),name:'',table:'',by:'',lasts:'',treat:'',level:'',ev:[],evDate:''});
+const blank=()=>({age:'',res:'',pay:'',manifest:[],conds:[newCond()],working:'',hours:'',can15:'',retrain:'',prov:'',months:'',early:'',stuck:'',last:'',lastDate:'',lastReason:'',paste:''});
+let S=blank(), DOCS=[], STRAT=null, STEP=1, SAMPLE=null, LIMITS=null, DL=null, ctl=null;
+const STEPS=['About you','Fast track','Conditions','Work','Program of support','Last claim','Documents','Your plan'];
+
+function monthsSince(ym){if(!/^\d{4}-\d{2}$/.test(ym||''))return null;const[y,m]=ym.split('-').map(Number);const t=new Date();return(t.getFullYear()-y)*12+(t.getMonth()+1-m);}
+function daysSince(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return null;const[y,m,dd]=d.split('-').map(Number);const a=new Date(y,m-1,dd);const t=new Date();t.setHours(0,0,0,0);return Math.round((t-a)/864e5);}
+function worst(a){a=a.filter(x=>x!=='none');if(!a.length)return'none';if(a.includes('gap'))return'gap';if(a.includes('needs'))return'needs';if(a.includes('strong'))return'strong';return'na';}
+
+function evaluate(){
+ const man=S.manifest.length>0, blind=S.manifest.includes('blind');
+ const rules={state:'none',head:'Answer step 1',why:[],fix:[],law:'Social Security Act 1991, s 94(1)(d) and (e), and s 7 (residence)'};
+ const st=[];
+ if(S.age!==''){const a=Number(S.age);
+  if(a<15){st.push('gap');rules.why.push('You must be 15 years and 9 months or older to claim.');}
+  else if(a<16){st.push('needs');rules.why.push('You can claim from 15 years and 9 months.');}
+  else if(a>=67){st.push('gap');rules.why.push('You are at Age Pension age (67). The Age Pension is the payment for you.');rules.fix.push('Ask Centrelink about the Age Pension.');}
+  else{st.push('strong');rules.why.push('Your age meets the rule.');}}
+ if(S.res){const m={res10:['strong','You have 10 years of residence, with 5 years in a row.'],while:['strong','Your condition stopped you working while you were a resident, so the 10-year rule does not apply.'],refugee:['strong','Refugees and former refugees do not need 10 years of residence.'],agree:['needs','An international social security agreement may help you.'],unsure:['needs','Your residence history is not clear yet.'],non:['gap','You must be an Australian resident when you claim.']}[S.res];
+  st.push(m[0]);rules.why.push(m[1]);if(m[0]!=='strong')rules.fix.push('Call Centrelink on 132 717 and ask about the DSP residence rules.');}
+ if(st.length){rules.state=worst(st);if(S.age===''||!S.res){if(rules.state==='strong')rules.state='needs';rules.why.push('Answer all the questions in step 1.');}
+  rules.head={strong:'You meet the age and residence rules',needs:'Check the age and residence rules',gap:'A basic rule is not met'}[rules.state];}
+ rules.why.push('Centrelink also applies income and assets tests. This tool does not check them.');
+
+ const tables={},pot={},notes=[];let evIssue=false,any=false;
+ S.conds.forEach((c,i)=>{if(!c.name&&!c.table&&c.level==='')return;any=true;
+  const n={name:c.name||('Condition '+(i+1)),table:Number(c.table)||0,pts:c.level===''?null:Number(c.level),counted:0,issues:[],fixes:[]};let ok=true;
+  if(!n.table){ok=false;n.issues.push('Choose the Impairment Table that fits.');}
+  if(n.pts===null){ok=false;n.issues.push('Choose how much it affects you.');}
+  if(c.by==='none'){ok=false;n.issues.push('A doctor has not diagnosed it yet.');n.fixes.push(`Ask your GP to diagnose "${n.name}".`);}
+  else if(!c.by){evIssue=true;n.issues.push('Say who diagnosed it.');}
+  const sp=SPEC[n.table];if(sp&&c.by!=='none'&&!sp.ok(c)){evIssue=true;n.issues.push(sp.issue);n.fixes.push(sp.fix);}
+  if(c.lasts==='no'){ok=false;n.issues.push('The law needs a condition that will likely last more than 2 years.');}
+  else if(c.lasts!=='yes'){evIssue=true;n.issues.push('A doctor must say that it will likely last more than 2 years.');n.fixes.push(`Ask your doctor to write the prognosis for "${n.name}".`);}
+  if(c.treat==='helping'||c.treat==='waiting'){ok=false;n.issues.push('Not stabilised yet: treatment in the next 2 years may help a lot.');n.fixes.push(`For "${n.name}", wait until your doctor says more treatment will not help much.`);}
+  else if(c.treat==='cannot'){evIssue=true;n.issues.push('Your evidence must give the reason you cannot have the treatment.');n.fixes.push(`Ask your doctor to write why you cannot have the treatment for "${n.name}".`);}
+  else if(c.treat!=='done'){evIssue=true;n.issues.push('A doctor must describe the treatment and its result.');n.fixes.push(`Ask your doctor to list past, current and planned treatment for "${n.name}".`);}
+  if(!c.ev.length){evIssue=true;n.issues.push('No medical evidence yet.');n.fixes.push(`Get a GP letter and a specialist report for "${n.name}".`);}
+  else{if(!c.ev.includes('spec')&&!sp)n.fixes.push(`A specialist report for "${n.name}" makes the claim stronger.`);
+   if([2,3,4].includes(n.table)&&!c.ev.includes('allied'))n.fixes.push(`A physiotherapy or occupational therapy report can record what you cannot do because of "${n.name}".`);}
+  const mo=monthsSince(c.evDate);if(mo!==null&&mo>24){evIssue=true;n.issues.push('The newest evidence is more than 2 years old.');n.fixes.push(`Ask your doctor for current evidence for "${n.name}".`);}
+  if(ok)n.counted=n.pts;
+  if(n.table&&n.pts!==null){tables[n.table]=Math.max(tables[n.table]||0,n.counted);pot[n.table]=Math.max(pot[n.table]||0,n.pts);}
+  notes.push(n);});
+ const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+ const total=sum(tables),potential=sum(pot),severe=Object.values(tables).some(v=>v>=20);
+ const imp={state:'none',head:'Add a condition in step 3',why:[],fix:[],law:'Social Security Act 1991, s 94(1)(b); Impairment Tables Determination 2023, s 8'};
+ if(man){imp.state='strong';imp.head='The fast-track rules may apply';imp.why.push('On manifest grounds, Centrelink treats you as having 20 points if your evidence clearly shows the condition.');}
+ else if(any){imp.why.push(`Your answers give about ${total} points. The law needs 20 or more.`);
+  if(severe)imp.why.push('One table gives 20 points or more. This is a severe impairment (s 94(3B)).');
+  if(total>=20){imp.state=evIssue?'needs':'strong';imp.head=evIssue?`${total} points, but the evidence needs work`:`About ${total} points`;}
+  else if(potential>=20){imp.state='needs';imp.head=`${total} points now, ${potential} if you fix the issues`;}
+  else{imp.state='gap';imp.head=`About ${total} points, fewer than 20`;imp.fix.push('Ask your doctor if another condition affects what you can do. Each table adds points.');}
+  imp.why.push('This is your own estimate. Centrelink rates your evidence, not your answers.');
+  notes.forEach(n=>imp.fix.push(...n.fixes));}
+ imp.fix=uniq(imp.fix);
+
+ const work={state:'none',head:'Answer step 4',why:[],fix:[],law:'Social Security Act 1991, s 94(2), (3) and (5)'};
+ if(blind){work.state='na';work.head='Not needed for permanent blindness';work.why.push('Permanent blindness has its own rule (s 95).');}
+ else if(man){work.state='strong';work.head='The fast-track rules may apply';work.why.push('On manifest grounds, Centrelink can accept this test without a full assessment.');}
+ else{const w=[];const h=Number(S.hours)||0;
+  if(S.working==='yes'&&h>=15){w.push('gap');work.why.push('You work 15 hours or more each week now.');}
+  if(S.can15){w.push({no:'strong',yes:'gap',unsure:'needs'}[S.can15]);work.why.push({no:'Your condition stops you working 15 hours a week in the next 2 years.',yes:'You think you could work 15 hours a week within 2 years.',unsure:'You are not sure if you could work 15 hours a week.'}[S.can15]);}
+  if(S.retrain){w.push({no:'strong',yes:'gap',unsure:'needs'}[S.retrain]);work.why.push({no:'Training would not get you to 15 hours a week within 2 years.',yes:'Training could get you to 15 hours a week within 2 years.',unsure:'You are not sure if training could help.'}[S.retrain]);}
+  work.state=worst(w);if(w.length&&(!S.can15||!S.retrain)&&work.state==='strong')work.state='needs';
+  if(work.state!=='none')work.head={strong:'Your condition stops work of 15 hours a week',needs:'Your evidence must show you cannot work',gap:'You may be able to work 15 hours a week'}[work.state];
+  if(work.state==='needs'||work.state==='gap')work.fix.push('Ask your doctor to write how your condition affects your ability to work and to train in the next 2 years.');
+  work.why.push('Centrelink looks at any work in Australia of 15 hours a week at minimum wage or more. It does not look at local jobs or employer attitudes.');}
+
+ const pos={state:'none',head:'Answer step 5',why:[],fix:[],law:'Social Security Act 1991, s 94(2)(aa); Active Participation Determination 2026, ss 7 to 9'};
+ const m=Number(S.months)||0, need=Math.max(0,18-m);
+ if(man){pos.state='na';pos.head='Not needed on the fast-track rules';}
+ else if(severe){pos.state='na';pos.head='Not needed, if one table gives 20 points';pos.why.push('This depends on Centrelink also giving you 20 points on one table.');pos.fix.push('Keep taking part in your program. If Centrelink gives fewer than 20 points on each table, you will need the 18 months.');}
+ else if(S.prov===''&&S.months===''){}
+ else if(m>=18){pos.state='strong';pos.head=`${m} months of active participation`;pos.why.push('The law needs 18 months in the 36 months before you claim.');}
+ else if(S.early==='yes'||S.stuck==='yes'){pos.state='needs';pos.head='An exception may apply';pos.why.push('If your condition alone stopped you improving through the program, 18 months may not be needed (Determination 2026, s 8(4) and (5)). You need evidence of this.');pos.fix.push('Ask your provider and your doctor to write that your condition alone stopped you improving through the program.');}
+ else if(S.prov==='none'){pos.state='gap';pos.head='You are not in a program of support';pos.why.push('Most claims need 18 months in a program.');pos.fix.push('Call Centrelink on 132 717 for a referral, or contact a Workforce Australia or Inclusive Employment Australia provider.');}
+ else{pos.state='gap';pos.head=`${m} months so far, ${need} more needed`;pos.why.push('The law needs 18 months in the 36 months before you claim.');pos.fix.push(`Stay active with your provider for ${need} more months, then claim.`);}
+ if(pos.state!=='none'&&pos.state!=='na'){pos.why.push('Months with an exemption or suspension do not count.');pos.fix.push('Ask your provider for your participation record: provider, start and end dates, activities, contact and any gaps.');}
+
+ const last={text:'',fix:[],urgent:false};
+ if(S.last==='rejected'){const d=daysSince(S.lastDate);
+  if(d===null)last.text='Find the date on your rejection letter. The 13-week time limit starts then.';
+  else{const left=91-d;if(left>=0){last.urgent=true;last.text=`You have about ${left} days left to ask for a formal review and keep your pay from the old claim date.`;last.fix.push(`Ask for a formal review within ${left} days. Call Centrelink or use your Centrelink online account.`);}
+   else last.text='More than 13 weeks have passed. A review is still possible, but pay starts only from the date you ask. A new, stronger claim is often the better path.';}
+  const rr={evidence:'Last time the reason was not enough medical evidence. Fix your evidence first (step 3).',points:'Last time the reason was fewer than 20 points. Ask for the Job Capacity Assessment report to see the points for each table.',pos:'Last time the reason was the program of support. Count your months (step 5).',stable:'Last time a condition was not stabilised. Ask your doctor if more treatment is planned.',work:'Last time Centrelink said you could work 15 hours a week. Your evidence must explain why you cannot.'}[S.lastReason];
+  if(rr)last.fix.push(rr);last.fix.push('Ask Centrelink for a copy of your file, including the Job Capacity Assessment report.');}
+ else if(S.last==='nodecision'){last.text='Centrelink must decide each claim (Social Security (Administration) Act 1999, s 36). Ask for the decision in writing.';last.fix.push('Call 132 717 and ask for a written decision on your old claim.');}
+ else if(S.last==='withdrawn'||S.last==='unsure'){last.text='Check your myGov letters, or call 132 717, to find out what happened to your last claim.';last.fix.push('Find out what happened to your last claim.');}
+
+ const T=[rules,imp,work,pos];
+ const acts=[];if(last.urgent)acts.push(...last.fix);
+ T.filter(t=>t.state==='gap').forEach(t=>acts.push(...t.fix));
+ T.filter(t=>t.state==='needs').forEach(t=>acts.push(...t.fix));
+ if(!last.urgent)acts.push(...last.fix);
+ T.filter(t=>t.state==='na'||t.state==='strong').forEach(t=>acts.push(...t.fix));
+ acts.push('Ask a support person or a free disability advocate to help you (Disability Gateway: 1800 643 787).','Give your GP the DSP Medical Evidence Checklist for treating health professionals (SA478).','Call 132 717 to say you intend to claim, then lodge within 14 days.','Lodge online through myGov, with all your evidence and the consent form (SA472).');
+ return{rules,imp,work,pos,tables,total,potential,severe,man,notes,last,actions:uniq(acts)};
+}
+
+const TESTS=[['rules','Basic rules'],['imp','Impairment points'],['work','Inability to work'],['pos','Program of support']];
+function renderBoard(R){
+ $('#tests').innerHTML=TESTS.map(([k,name])=>{const t=R[k];return`<div class="test s-${t.state}">${icon(t.state)}<b>${esc(name)}: <span class="word">${WORD[t.state]}</span></b><span>${esc(t.head)}</span></div>`}).join('');
+ $('#mini').innerHTML=TESTS.map(([k,name])=>`<span class="chip s-${R[k].state}">${icon(R[k].state)}${esc(name.split(' ')[0])}: ${WORD[R[k].state]}</span>`).join('')+'<button type="button" class="seeplan" data-go="8">See the plan</button>';
+ const ents=Object.entries(R.tables).filter(([,v])=>v>0).sort((a,b)=>a[0]-b[0]);
+ const max=Math.max(30,R.total+5);
+ $('#ptsBig').textContent=R.total;$('#mMax').textContent=max;
+ $('#bar').innerHTML=ents.map(([t,v])=>`<i style="width:${v/max*100}%" title="Table ${t}: ${v} points"></i>`).join('')+`<span class="line20" style="left:${20/max*100}%" aria-hidden="true"></span>`;
+ $('#bar').setAttribute('aria-label',`Impairment points: ${R.total}. The law needs 20.`);
+ $('#legend').innerHTML=ents.length?ents.map(([t,v])=>`<li>Table ${t}, ${esc(TABLES[t-1][1])}: <b>${v}</b></li>`).join('')+'<li class="small">The dashed line is the 20-point threshold.</li>':'<li class="small">Points show here when you add a condition. The dashed line is the 20-point threshold.</li>';
+ $('#next').innerHTML=R.actions.slice(0,3).map(a=>`<li>${esc(a)}</li>`).join('');
+}
+function renderPlan(R){
+ let h='<span id="board-detail"></span>';
+ if(R.last.text)h+=`<div class="${R.last.urgent?'warnbox':'note'}"><b>Your last claim.</b> ${esc(R.last.text)}</div>`;
+ h+=TESTS.map(([k,name])=>{const t=R[k];return`<div class="res s-${t.state}"><h3>${icon(t.state)}${esc(name)}: ${WORD[t.state]}</h3><p style="margin:0 0 4px"><b>${esc(t.head)}</b></p>${t.why.length?`<ul>${t.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${t.fix.length?`<p style="margin:8px 0 0"><b>What to do</b></p><ul>${t.fix.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="law">Law: ${esc(t.law)}</p></div>`}).join('');
+ if(R.notes.length)h+=`<h3>Your Conditions</h3><div class="scroll"><table class="stack"><thead><tr><th>Condition</th><th>Table</th><th class="num">Points</th><th>Issues</th></tr></thead><tbody>${R.notes.map(n=>`<tr><td data-l="Condition">${esc(n.name)}</td><td data-l="Table">${n.table?`${n.table}. ${esc(TABLES[n.table-1][1])}`:'Not chosen'}</td><td data-l="Points" class="num">${n.counted}${n.pts!==null&&n.counted!==n.pts?` (${n.pts} later)`:''}</td><td data-l="Issues">${n.issues.length?esc(n.issues.join(' ')):'None found'}</td></tr>`).join('')}</tbody></table></div>`;
+ h+=`<h3>Your Next Steps</h3><ol>${R.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol>`;
+ $('#plan').innerHTML=h;
+}
+let R=evaluate();
+function update(){R=evaluate();renderBoard(R);if(STEP===8)renderPlan(R);$('#hoursF').hidden=S.working!=='yes';$('#lastMore').hidden=S.last!=='rejected';}
+
+function renderSteps(){$('#steps').innerHTML=STEPS.map((n,i)=>`<li><button type="button" data-go="${i+1}" ${STEP===i+1?'aria-current="step"':''}>${i+1}. ${esc(n)}</button></li>`).join('');}
+function go(n,focus=true){STEP=n;$$('.step').forEach(s=>s.hidden=Number(s.dataset.step)!==n);renderSteps();if(n===8)renderPlan(R);if(focus){const hd=$(`.step[data-step="${n}"] h2`);hd.focus({preventScroll:true});$('#main').scrollIntoView({block:'start'});}}
+
+function condHTML(c,i){
+ const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('');
+ const t=TABLES[Number(c.table)-1];
+ return`<div class="cond" data-cid="${c.id}"><h3><span>Condition ${i+1}</span>${S.conds.length>1?`<button type="button" class="btn bad" data-del="${c.id}">Remove</button>`:''}</h3>
+ <div class="field"><label class="lbl" for="n-${c.id}">Diagnosis, as your doctor writes it</label><span class="hint">For example 'cervical radiculopathy', not 'neck pain'.</span><input type="text" id="n-${c.id}" data-ck="name" value="${esc(c.name)}"></div>
+ <div class="field"><label class="lbl" for="t-${c.id}">Impairment Table</label><select id="t-${c.id}" data-ck="table"><option value="">Choose the function it affects most</option>${TABLES.map(([n,name,d])=>`<option value="${n}" ${String(n)===String(c.table)?'selected':''}>Table ${n}: ${esc(name)}</option>`).join('')}</select>${t?`<div class="tdesc">${esc(t[2])}.</div>`:''}</div>
+ <div class="row2"><div class="field"><label class="lbl" for="b-${c.id}">Who diagnosed it?</label><select id="b-${c.id}" data-ck="by"><option value="">Choose one</option>${opt(BY,c.by)}</select></div>
+ <div class="field"><label class="lbl" for="l-${c.id}">Will it likely last more than 2 years?</label><select id="l-${c.id}" data-ck="lasts"><option value="">Choose one</option>${opt(LASTS,c.lasts)}</select></div></div>
+ <div class="field"><label class="lbl" for="r-${c.id}">Treatment</label><select id="r-${c.id}" data-ck="treat"><option value="">Choose one</option>${opt(TREAT,c.treat)}</select></div>
+ <div class="field"><label class="lbl" for="v-${c.id}">How much does it stop you doing the activities of this table?</label><select id="v-${c.id}" data-ck="level"><option value="">Choose one</option>${opt(LEVELS,c.level)}</select></div>
+ <fieldset><legend>Evidence you have for this condition</legend><div class="opts ev">${EV.map(([k,l])=>`<label><input type="checkbox" data-ck="ev" value="${k}" ${c.ev.includes(k)?'checked':''}>${esc(l)}</label>`).join('')}</div></fieldset>
+ <div class="field"><label class="lbl" for="d-${c.id}">Month of your newest evidence</label><input type="month" id="d-${c.id}" data-ck="evDate" value="${esc(c.evDate)}" style="max-width:14rem"></div></div>`;
+}
+function renderConds(){$('#conds').innerHTML=S.conds.map(condHTML).join('');}
+
+function fillForm(){
+ $$('[data-k]').forEach(el=>{const k=el.dataset.k,v=S[k];
+  if(el.type==='checkbox')el.checked=el.dataset.multi?v.includes(el.value):!!v;
+  else if(el.type==='radio')el.checked=v===el.value;
+  else el.value=v??'';});
+ renderConds();
+}
+document.addEventListener('input',onField);document.addEventListener('change',onField);
+function onField(e){const el=e.target;
+ if(el.dataset.k){const k=el.dataset.k;
+  if(el.type==='checkbox'&&el.dataset.multi){const s=new Set(S[k]);el.checked?s.add(el.value):s.delete(el.value);S[k]=[...s];}
+  else if(el.type==='radio'){if(el.checked)S[k]=el.value;}
+  else S[k]=el.value;update();return;}
+ if(el.dataset.ck){const box=el.closest('[data-cid]');const c=S.conds.find(x=>x.id===box.dataset.cid);if(!c)return;const f=el.dataset.ck;
+  if(f==='ev'){const s=new Set(c.ev);el.checked?s.add(el.value):s.delete(el.value);c.ev=[...s];}else c[f]=el.value;
+  if(f==='table'&&e.type==='change'){const d=box.querySelector('.tdesc'),t=TABLES[Number(c.table)-1];if(d)d.remove();if(t)el.insertAdjacentHTML('afterend',`<div class="tdesc">${esc(t[2])}.</div>`);}
+  update();}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(Number(g.dataset.go));return;}
+ const d=e.target.closest('[data-del]');if(d){S.conds=S.conds.filter(c=>c.id!==d.dataset.del);renderConds();update();}});
+$('#addCond').onclick=()=>{S.conds.push(newCond());renderConds();update();const last=S.conds[S.conds.length-1];$(`#n-${last.id}`).focus();};
+
+/* documents */
+let pdfLib=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s);});}
+async function getPdf(){if(pdfLib)return pdfLib;const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadScript(base+'pdf.min.js');await loadScript(base+'pdf.worker.min.js');pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';return pdfLib;}
+async function pdfText(file){const lib=await getPdf();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let out='';const n=Math.min(doc.numPages,60);for(let p=1;p<=n;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();out+=tc.items.map(i=>i.str).join(' ')+'\n\n';}return{text:out.trim(),pages:doc.numPages};}
+function renderDocs(){$('#docs').innerHTML=DOCS.map(d=>`<li><span><b>${esc(d.name)}</b><small>${esc(d.status)}</small></span><button type="button" class="btn bad" data-rm="${d.id}">Remove</button></li>`).join('');}
+$('#docs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;DOCS=DOCS.filter(d=>d.id!==b.dataset.rm);renderDocs();});
+async function addFiles(files){for(const f of files){const d={id:uid(),name:f.name,kind:'text',text:'',blob:null,status:'Reading the file.'};DOCS.push(d);renderDocs();
+ try{if(/^image\//.test(f.type)){d.kind='image';d.blob=f;d.status=LIMITS?.images?'Photo. Claude reads it when it writes your strategy.':'Photo. Only Claude can read photos, and Claude is not available here.';}
+  else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){const r=await pdfText(f);d.text=r.text;d.status=r.text.length>40?`PDF, ${r.pages} pages, ${r.text.length.toLocaleString('en-AU')} characters of text.`:'No text found. It may be a scan. Upload photos of the pages instead.';}
+  else{d.text=(await f.text()).trim();d.status=`Text, ${d.text.length.toLocaleString('en-AU')} characters.`;}}
+ catch(err){d.status='This file could not be read. Try a text copy or photos of the pages.';}
+ renderDocs();}}
+$('#file').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value='';});
+const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+
+/* Claude */
+const LAW=`DSP LAW SUMMARY (Australia, checked 3 December 2026)
+1. Qualification, Social Security Act 1991 s 94(1): a physical, intellectual or psychiatric impairment; impairment of 20 points or more under the Impairment Tables (Social Security (Tables for the Assessment of Work-related Impairment for Disability Support Pension) Determination 2023, for claims from 1 April 2023); a continuing inability to work (or the supported wage system); claim from 15 years 9 months, under Age Pension age (67); residence: an Australian resident when the inability to work began, or 10 years qualifying residence with 5 continuous, or a qualifying residence exemption (refugee or former refugee), or an international agreement. Income and assets tests also apply.
+2. Tables Determination 2023 s 8: a rating applies only if the condition is diagnosed by an appropriately qualified medical practitioner with corroborating evidence, reasonably treated, stabilised, and more likely than not to persist for more than 2 years. Reasonably treated: consider treatment already done, and whether continuing or planned treatment within 2 years is likely to give significant functional improvement. Stabilised: reasonable treatment done and further reasonable treatment unlikely to give significant functional improvement; or reasonable treatment not done but significant improvement not expected, or a medical or other compelling reason not to have it. Degenerative conditions with irreversible loss of function can be stabilised. Reasonable treatment (s 8(7)): reasonably accessible, reasonable cost, reliably expected to give significant improvement, regular, high success rate, low risk. Significant functional improvement means improvement likely to enable work of 15 or more hours a week within 2 years.
+Ratings are only 0, 5, 10, 20 or 30 (no or minimal, mild, moderate, severe, extreme or unable). Descriptors are applied in order and all required parts of a level must be met. Pain during an activity counts as inability to do it. Activities must be done reliably when normally required. Self-reported symptoms alone are not enough; ratings must match the history, investigations and clinical findings. Avoid double counting: rate each impact under the table for the function affected.
+Tables: 1 Functions requiring Physical Exertion and Stamina; 2 Upper Limb Function; 3 Lower Limb Function; 4 Spinal Function; 5 Mental Health Function; 6 Functioning related to Alcohol, Drug and Other Substance Use; 7 Brain Function; 8 Communication Function; 9 Intellectual Function (IQ 70 to 85, began before 18); 10 Digestive and Reproductive Function; 11 Hearing and other Functions of the Ear; 12 Visual Function; 13 Continence Function; 14 Functions of the Skin; 15 Functions of Consciousness.
+Example, Table 4 Spinal Function: 10 points = can sit in or drive a car for at least 30 minutes, and moderate difficulty with one of: overhead activities, moving the head in all directions, bending forward to a light object at knee height, standing from a standard chair unassisted. 20 points = severe difficulty with at least one of: looking up for overhead activities, turning the head or bending the neck without moving the trunk, bending forward to hip height, remaining seated for at least 10 minutes. Arm symptoms from a spinal nerve root problem can add Table 2 points only if Table 4 does not account for the whole impairment.
+3. Severe impairment, s 94(3B): 20 or more points under one single table. Then no program of support is needed.
+4. Continuing inability to work, s 94(2): (aa) if not a severe impairment, the person actively participated in a Commonwealth-funded program of support; (a) the impairment of itself prevents any work independently of a program of support within the next 2 years; (b) the impairment prevents training in the next 2 years, or training is unlikely, because of the impairment, to enable work within 2 years. Work, s 94(5): work in Australia of at least 15 hours a week at or above the relevant minimum wage. s 94(3): ignore the availability of training and of work in the local labour market.
+Tribunal and court principles: judge capacity to attract an ordinary employer in the open labour market, not a benign employer (Re Panke [1981] AATA 65; SDFHCSIA v Harris [2010] FCA 360). Unreliability from fatigue, migraine or mental illness can mean no capacity for work (Re Meeth [2007] AATA 2034; Re Lin [2012] AATA 663; Re Sazegar [2013] AATA 685). Ignore motivation unless caused by the impairment, job preferences, employer attitudes and sheltered work (Re Thomson [2016] AATA 194; SDSS v Pusnjak [1999] FCA 994). Training that takes an able person more than 2 years does not count (Pusnjak). A Job Capacity Assessment is a recommendation; a decision maker can prefer treating evidence or later information (Re Eid [2013] AATA 558; Re Paiker [2020] AATA 4533).
+5. Program of support: Social Security (Requirements and Guidelines for Disability Support Pension Active Participation) Determination 2026 (F2026L00378, in force from 27 March 2026; replaced the 2014 Determination). Relevant period: the 36 months ending immediately before the claim date. The person must comply with the program and: participate for at least 18 months in that period (s 8(2)); or complete a program shorter than 18 months (s 8(3)); or the program ended early because the impairment alone prevented improvement through continued participation (s 8(4)); or the person still participates at the end of the period and the impairment alone prevents improvement (s 8(5)). Periods of non-participation for any reason, including exemptions and suspensions, do not count (s 9). The person must give program information: provider, start and end dates, reasons for stopping, non-participation periods and reasons, compliance, activities, contact frequency (s 8(6)). Designated providers include Workforce Australia, Inclusive Employment Australia, Australian Disability Enterprises and other Commonwealth-funded providers. The Secretary considers whether the program was tailored to the impairment, focused on vocational, rehabilitation or employment skills, and included activities such as job search, training, work experience, employment, return to work, vocational rehabilitation or injury management (s 10). Mutual obligation activities can count. Tribunals enforce this strictly: no power to waive it; it is irrelevant that the person did not know or was not referred (Kumar v Secretary [2017] FCA 158; Re Byron [2017] AATA 1536); the full 18 months must be complete before the claim (Re Holt [2016] AATA 633).
+6. Manifest grants (claim form SA466 question 133): permanently blind; nursing home level care or palliative care; terminal illness with life expectancy under 2 years; intellectual disability with IQ under 70; category 4 HIV/AIDS; DVA Special Rate (TPI). If the evidence clearly shows one, the person is taken to have 20 points and a continuing inability to work without further assessment. Permanent blindness qualifies under s 95.
+7. Assessment window: qualification is judged on the claim date and in the following 13 weeks (Social Security (Administration) Act 1999 Sch 2; Re Bobera [2012] AATA 922; Harris v Secretary [2007] FCA 404). Later evidence counts only if it shows the condition in that window; a later worsening needs a new claim. The claim date can be the date of first contact if the claim is lodged within 14 days (SS(Admin) Act s 13).
+8. Evidence: the claimant must provide medical evidence; Centrelink does not get it; the claimant's own statements are not medical evidence. Evidence should give the diagnosis, date of diagnosis, current symptoms, past, current and planned treatment, day-to-day impact, and the practitioner's name, qualification and contact details. Check evidence over 2 years old. Specialist evidence: mental health, a psychiatrist's diagnosis or a registered or clinical psychologist's support of the treating doctor's diagnosis; vision, an ophthalmologist; hearing or balance, an audiologist or ENT specialist; intellectual disability, a psychologist's assessment of intellectual function and adaptive behaviour. Forms: SA466 claim, SA478 checklist for treating health professionals, SA472 consent.
+9. Reviews: an explanation can be asked for at any time. Formal review by an Authorised Review Officer is free; ask within 13 weeks of the decision to keep payment from the original date, after that only from the request date. Then a first review by the Administrative Review Tribunal (no fee), within 13 weeks for backpay. SS(Admin) Act s 36: Centrelink must determine each claim.`;
+function buildPrompt(imgCount){
+ const ans={age:S.age,residence:S.res,currentPayment:S.pay,fastTrack:S.manifest,conditions:S.conds.filter(c=>c.name||c.table||c.level!=='').map(c=>({diagnosis:c.name,table:c.table?`Table ${c.table}: ${TABLES[c.table-1][1]}`:'',diagnosedBy:c.by,lastsOver2Years:c.lasts,treatment:(TREAT.find(t=>t[0]===c.treat)||[])[1]||'',selfRatedImpact:(LEVELS.find(l=>l[0]===c.level)||[])[1]||'',evidenceHeld:c.ev.map(k=>EV.find(e=>e[0]===k)[1]),newestEvidenceMonth:c.evDate})),work:{workingNow:S.working,hoursPerWeek:S.hours,couldWork15HoursIn2Years:S.can15,trainingCouldHelp:S.retrain},programOfSupport:{program:S.prov,activeMonthsLast3Years:S.months,stoppedEarlyBecauseOfCondition:S.early,stillInProgramButCannotImprove:S.stuck},lastClaim:{status:S.last,decisionLetterDate:S.lastDate,reasonGiven:S.lastReason},todayIs:new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})};
+ let docs='';let room=150000;
+ for(const d of DOCS.filter(d=>d.kind==='text'&&d.text)){const t=d.text.slice(0,Math.min(40000,room));room-=t.length;docs+=`\n=== Document: ${d.name} ===\n${t}\n`;if(room<=0)break;}
+ if(S.paste.trim()&&room>0)docs+=`\n=== Pasted text ===\n${S.paste.trim().slice(0,room)}\n`;
+ if(!docs)docs='(No text documents.)';
+ return`You are helping a person in Australia prepare a claim for the Disability Support Pension (DSP). Use only the law summary, the person's answers and their documents below. Do not invent facts. Where something is unclear, say what evidence would settle it. Where the documents and the answers disagree, say so.
+
+Write to the person as "you". Use plain Australian English: short sentences, simple words, Australian spelling. Do not give a percentage. Do not say they will or will not get DSP. Rate each legal test as "Strong", "Needs work", "Gap" or "Not needed". This is general information, not legal advice. Do not repeat names, addresses, dates of birth, Medicare numbers, Centrelink reference numbers or other identifiers from the documents.
+
+${LAW}
+
+THE PERSON'S ANSWERS (JSON; self-rated impact is their own estimate):
+${JSON.stringify(ans)}
+
+THE PERSON'S DOCUMENTS:
+${docs}
+${imgCount?`\nThe person also attached ${imgCount} photo(s) of documents. Read them as part of the evidence.\n`:''}
+Reply with only one JSON object in this shape:
+{"summary":"2 to 4 sentences: where the claim stands and the most important next move","tests":[{"name":"Basic rules","rating":"Strong","why":"one or two sentences","fix":["action"]},{"name":"Impairment points","rating":"Needs work","why":"","fix":[]},{"name":"Inability to work","rating":"","why":"","fix":[]},{"name":"Program of support","rating":"","why":"","fix":[]}],"conditions":[{"condition":"","table":"Table N: name","likelyPoints":"0, 5, 10, 20, 30 or Unclear","why":"tie it to the evidence and the table descriptors","evidenceGaps":[""]}],"doctorRequests":["what to ask a named type of doctor to write"],"steps":["ordered next steps"],"risks":["what could make Centrelink say no"],"reviewAdvice":"what to do about an earlier claim, or an empty string","documentNotes":["what each document shows or lacks, with no identifiers"]}`;
+}
+const RATE={'strong':'strong','needs work':'needs','gap':'gap','not needed':'na'};
+function list(title,arr){if(!Array.isArray(arr)||!arr.length)return null;const w=document.createElement('div');const h=document.createElement('h4');h.textContent=title;const ul=document.createElement('ul');arr.forEach(x=>{const li=document.createElement('li');li.textContent=typeof x==='string'?x:JSON.stringify(x);ul.append(li);});w.append(h,ul);return w;}
+function renderStrategy(d){const o=$('#aiOut');o.textContent='';if(!d||typeof d!=='object'){o.textContent='Claude did not return a strategy. Try again.';return;}
+ if(d.summary){const p=document.createElement('p');p.style.fontSize='1.1rem';p.textContent=String(d.summary);o.append(p);}
+ if(Array.isArray(d.tests))d.tests.forEach(t=>{const s=RATE[String(t.rating||'').toLowerCase()]||'none';const box=document.createElement('div');box.className='res s-'+s;box.innerHTML=`<h3>${icon(s)}<span></span></h3><p style="margin:0"></p>`;box.querySelector('h3 span').textContent=`${t.name||'Test'}: ${t.rating||'Unclear'}`;box.querySelector('p').textContent=String(t.why||'');const f=list('What to do',t.fix);if(f)box.append(f);o.append(box);});
+ if(Array.isArray(d.conditions)&&d.conditions.length){const h=document.createElement('h4');h.textContent='Your Conditions Against the Tables';const wrap=document.createElement('div');wrap.className='scroll';const tb=document.createElement('table');tb.className='stack';tb.innerHTML='<thead><tr><th>Condition</th><th>Table</th><th class="num">Likely points</th><th>Why, and evidence gaps</th></tr></thead><tbody></tbody>';
+  d.conditions.forEach(c=>{const tr=document.createElement('tr');[['Condition',c.condition],['Table',c.table],['Likely points',c.likelyPoints],['Why',[c.why,...(Array.isArray(c.evidenceGaps)?c.evidenceGaps.map(g=>'Gap: '+g):[])].filter(Boolean).join(' ')]].forEach(([l,v],i)=>{const td=document.createElement('td');td.dataset.l=l;if(i===2)td.className='num';td.textContent=String(v??'');tr.append(td);});tb.tBodies[0].append(tr);});wrap.append(tb);o.append(h,wrap);}
+ [['What to Ask Your Doctors',d.doctorRequests],['Your Steps',d.steps],['Risks to Watch',d.risks],['About Your Documents',d.documentNotes]].forEach(([t,a])=>{const n=list(t,a);if(n)o.append(n);});
+ if(d.reviewAdvice){const h=document.createElement('h4');h.textContent='Your Earlier Claim';const p=document.createElement('p');p.textContent=String(d.reviewAdvice);o.append(h,p);}
+ const p=document.createElement('p');p.className='small';p.textContent='Written by Claude from your answers and documents. Check it with your doctor and an advocate. It is not legal advice.';o.append(p);}
+function aiMsg(code){return({not_granted:'Claude is not allowed for this page. The ratings above still work.',sampling_disabled:'Claude is not available for this account. The ratings above still work.',rate_limited:'Claude is busy, or your usage limit is reached. Try again later.',session_expired:'Sign in to Claude again, then try again.',image_rejected:'A photo was not accepted. Remove it or use a smaller photo.',images_unavailable:'Photos cannot be sent here. Remove them and try again.',prompt_too_large:'Your documents are too long. Remove some, then try again.',refused:'Claude could not help with this input. Change the documents or answers, then try again.',empty_completion:'Claude gave no answer. Try again.',invalid_json:'Claude\'s answer was not in the expected form. The raw answer is below. You can try again.'})[code]||'Something went wrong. Try again.';}
+$('#aiGo').onclick=async()=>{if(!SAMPLE)return;const go=$('#aiGo'),stop=$('#aiStop'),st=$('#aiStatus');go.disabled=true;stop.hidden=false;st.dataset.busy='';st.textContent='Claude is reading your answers and documents. This can take one or two minutes.';$('#aiOut').textContent='';ctl=new AbortController();
+ const imgs=LIMITS?.images?DOCS.filter(d=>d.kind==='image').map(d=>d.blob).slice(0,LIMITS.images.maxCount||0):[];
+ const opts={modelTier:'complex',signal:ctl.signal};if(imgs.length)opts.images=imgs;
+ try{const data=await SAMPLE.json(buildPrompt(imgs.length),opts);STRAT=data;renderStrategy(data);st.textContent='Done. Your strategy is below.';}
+ catch(e){const code=e&&e.code;if(code==='cancelled')st.textContent='Stopped.';else{st.textContent=aiMsg(code);if(code==='invalid_json'&&e.text){const pre=document.createElement('pre');pre.className='raw';pre.textContent=e.text;$('#aiOut').append(pre);}if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(code))go.hidden=true;}}
+ finally{delete st.dataset.busy;go.disabled=false;stop.hidden=true;go.textContent='Write my strategy again';}};
+$('#aiStop').onclick=()=>ctl?.abort();
+
+/* export */
+function planText(){const r=evaluate();const L=['DSP CLAIM PLAN','Made with the DSP Claim Planner on '+new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.','General information about the law, not legal advice.',''];
+ if(r.last.text)L.push('YOUR LAST CLAIM',r.last.text,'');
+ TESTS.forEach(([k,n])=>{const t=r[k];L.push(`${n.toUpperCase()}: ${WORD[t.state]}`,t.head,...t.why.map(x=>'- '+x));if(t.fix.length)L.push('What to do:',...t.fix.map(x=>'- '+x));L.push('Law: '+t.law,'');});
+ if(r.notes.length){L.push('YOUR CONDITIONS');r.notes.forEach(n=>L.push(`- ${n.name}: ${n.table?'Table '+n.table+' '+TABLES[n.table-1][1]:'no table'}, ${n.counted} points${n.issues.length?'. Issues: '+n.issues.join(' '):''}`));L.push('');}
+ L.push('YOUR NEXT STEPS',...r.actions.map((a,i)=>`${i+1}. ${a}`),'');
+ const d=STRAT;if(d&&typeof d==='object'){L.push('CLAIM STRATEGY FROM CLAUDE');if(d.summary)L.push(String(d.summary),'');(Array.isArray(d.tests)?d.tests:[]).forEach(t=>{L.push(`${t.name}: ${t.rating}`,String(t.why||''));(Array.isArray(t.fix)?t.fix:[]).forEach(f=>L.push('- '+f));L.push('');});(Array.isArray(d.conditions)?d.conditions:[]).forEach(c=>L.push(`- ${c.condition} (${c.table}): likely ${c.likelyPoints}. ${c.why||''} ${(Array.isArray(c.evidenceGaps)?c.evidenceGaps:[]).map(g=>'Gap: '+g).join(' ')}`));[['What to ask your doctors',d.doctorRequests],['Your steps',d.steps],['Risks to watch',d.risks],['About your documents',d.documentNotes]].forEach(([t,a])=>{if(Array.isArray(a)&&a.length)L.push('',t.toUpperCase(),...a.map(x=>'- '+x));});if(d.reviewAdvice)L.push('','YOUR EARLIER CLAIM',String(d.reviewAdvice));L.push('');}
+ L.push('HELP','Centrelink disability line: 132 717','Disability Gateway (free advocates): 1800 643 787','Administrative Review Tribunal: 1800 228 333','Victoria Legal Aid: https://www.legalaid.vic.gov.au/disability-support-pension');return L.join('\n');}
+const xs=$('#expStatus');
+$('#dl').onclick=async()=>{const txt=planText();try{if(DL){await DL.save({filename:'DSP Claim Plan.txt',data:txt});xs.textContent='Saved.';}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='DSP Claim Plan.txt';document.body.append(a);a.click();a.remove();xs.textContent='Downloaded.';}}catch(e){xs.textContent=e&&e.code==='declined'?'Download cancelled.':'The download did not work. Use Copy the plan instead.';}};
+$('#cp').onclick=async()=>{const txt=planText();try{await navigator.clipboard.writeText(txt);xs.textContent='Copied. Paste it into an email or a document.';$('#cpBox').hidden=true;}catch(e){const b=$('#cpBox');b.hidden=false;b.value=txt;b.style.minHeight='260px';b.focus();b.select();xs.textContent='Copy did not work here. The plan is in the box below. Select it and copy it.';}};
+$('#pr').onclick=()=>{try{window.print();}catch(e){}};
+if(window.top===window.self)$('#pr').hidden=false;
+
+/* settings */
+const root=document.documentElement,THEME0=root.getAttribute('data-theme');
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let theme=store.get('dspTheme')||'auto',size=Number(store.get('dspSize'))||1;
+function applyTheme(){if(theme==='auto'){THEME0?root.setAttribute('data-theme',THEME0):root.removeAttribute('data-theme');}else root.setAttribute('data-theme',theme);$('#tTheme').textContent='Theme: '+{auto:'Auto',light:'Light',dark:'Dark'}[theme];}
+function applySize(){root.classList.toggle('t2',size===2);root.classList.toggle('t3',size===3);$('#tSize').textContent='Text size: '+['','Normal','Large','Larger'][size];}
+$('#tTheme').onclick=()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('dspTheme',theme);applyTheme();};
+$('#tSize').onclick=()=>{size=size%3+1;store.set('dspSize',String(size));applySize();};
+function reset(){S=blank();DOCS=[];STRAT=null;$('#aiOut').textContent='';$('#aiStatus').textContent='';$('#cpBox').hidden=true;$('#cpBox').value='';xs.textContent='';fillForm();renderDocs();$('#exbar').hidden=true;update();}
+$('#tClear').onclick=()=>{reset();go(1);$('#expStatus').textContent='';};
+$('#exOff').onclick=()=>{reset();go(1);};
+$('#tEx').onclick=()=>{S={...blank(),age:'52',res:'res10',pay:'jsp',conds:[{id:uid(),name:'Lumbar disc prolapse with left leg radiculopathy',table:'4',by:'spec',lasts:'yes',treat:'done',level:'10',ev:['gp','spec','test'],evDate:'2026-08'},{id:uid(),name:'Major depressive disorder',table:'5',by:'gp',lasts:'yes',treat:'done',level:'10',ev:['gp'],evDate:'2026-10'}],working:'no',hours:'',can15:'no',retrain:'no',prov:'wfa',months:'14',early:'no',stuck:'no',last:'rejected',lastDate:(()=>{const d=new Date();d.setDate(d.getDate()-40);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})(),lastReason:'pos',paste:''};DOCS=[];STRAT=null;$('#aiOut').textContent='';fillForm();renderDocs();$('#exbar').hidden=false;update();go(8);};
+
+$('#tblRef').innerHTML=TABLES.map(([n,name,d])=>`<tr><td data-l="Table">${n}. ${esc(name)}</td><td data-l="Used when">${esc(d)}</td></tr>`).join('');
+applyTheme();applySize();fillForm();renderSteps();update();go(1,false);
+
+(async()=>{try{if(window.claude&&window.claude.use){const [s,d]=await Promise.all([window.claude.use('sample'),window.claude.use('downloads')]);SAMPLE=s;DL=d;if(SAMPLE)LIMITS=await SAMPLE.limits().catch(()=>null);}}catch(e){}
+ $('#aiGo').hidden=!SAMPLE;$('#aiNote').textContent=SAMPLE?'Claude uses your own Claude account. Claude asks your permission the first time. Your documents go to Claude only when you press the button.':'Claude is available when you open this tool inside Claude. The ratings above still work everywhere.';
+ $('#imgNote').textContent=LIMITS?.images?`Claude can read up to ${LIMITS.images.maxCount} photos of pages.`:'Photos of pages can be read only when Claude is available.';
+ $('#dl').hidden=!(DL||window.top===window.self);
+ DOCS.filter(d=>d.kind==='image').forEach(d=>d.status=LIMITS?.images?'Photo. Claude reads it when it writes your strategy.':'Photo. Only Claude can read photos, and Claude is not available here.');renderDocs();})();
+}
+</script>
+</body>
+</html>
