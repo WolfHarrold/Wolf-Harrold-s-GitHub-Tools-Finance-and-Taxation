@@ -14,6 +14,7 @@
    PICTURE the live claim board: 4 test cards and an impairment points bar with the 20-point line
    COLOUR light: white ground, royal blue band; dark: rainforest greens with a fern accent and a canopy edge; yellow focus; ratings always carry an icon and a word
    TYPE Atkinson Hyperlegible (made for low-vision readers), 18px body
+   FINISH frosted glass over soft colour light; text stays high contrast; Glass Off makes every surface solid
    LAYOUT laptop: steps left, sticky board right; phone: slim status bar, steps, then the board */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0a1f16);--panel:light-dark(#f2f4f9,#0f2a1f);--card:light-dark(#ffffff,#143528);
@@ -46,8 +47,8 @@ a{color:var(--brand)}
 .tools button{background:transparent;color:var(--band-ink);border:2px solid #ffffffb0;border-radius:10px;padding:8px 12px;font:inherit;font-size:.95rem;min-height:44px;cursor:pointer}
 .tools button:hover{background:#ffffff22}
 .hdr{position:relative}
-:root[data-theme=dark] .hdr{padding-bottom:52px;background:var(--band) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 L0 12 Q20.0 0 40 12 Q60.0 4 80 12 Q100.0 0 120 12 Q140.0 4 160 12 Q180.0 0 200 12 Q220.0 4 240 12 Q260.0 0 280 12 Q300.0 4 320 12 L300 30 Z' fill='%231b5a3b'/%3E%3Cpath d='M0 30 L0 20 Q15.0 6 30 20 Q45.0 10 60 20 Q75.0 6 90 20 Q105.0 10 120 20 Q135.0 6 150 20 Q165.0 10 180 20 Q195.0 6 210 20 Q225.0 10 240 20 Q255.0 6 270 20 Q285.0 10 300 20 L300 30 Z' fill='%230f2a1f'/%3E%3C/svg%3E") repeat-x left bottom/300px 30px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hdr{padding-bottom:52px;background:var(--band) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 L0 12 Q20.0 0 40 12 Q60.0 4 80 12 Q100.0 0 120 12 Q140.0 4 160 12 Q180.0 0 200 12 Q220.0 4 240 12 Q260.0 0 280 12 Q300.0 4 320 12 L300 30 Z' fill='%231b5a3b'/%3E%3Cpath d='M0 30 L0 20 Q15.0 6 30 20 Q45.0 10 60 20 Q75.0 6 90 20 Q105.0 10 120 20 Q135.0 6 150 20 Q165.0 10 180 20 Q195.0 6 210 20 Q225.0 10 240 20 Q255.0 6 270 20 Q285.0 10 300 20 L300 30 Z' fill='%230f2a1f'/%3E%3C/svg%3E") repeat-x left bottom/300px 30px}}
+:root[data-theme=dark] .hdr{padding-bottom:52px;background:color-mix(in srgb,var(--band) 86%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 L0 12 Q20.0 0 40 12 Q60.0 4 80 12 Q100.0 0 120 12 Q140.0 4 160 12 Q180.0 0 200 12 Q220.0 4 240 12 Q260.0 0 280 12 Q300.0 4 320 12 L300 30 Z' fill='%23256b47'/%3E%3Cpath d='M0 30 L0 20 Q15.0 6 30 20 Q45.0 10 60 20 Q75.0 6 90 20 Q105.0 10 120 20 Q135.0 6 150 20 Q165.0 10 180 20 Q195.0 6 210 20 Q225.0 10 240 20 Q255.0 6 270 20 Q285.0 10 300 20 L300 30 Z' fill='%23174a33'/%3E%3C/svg%3E") repeat-x left bottom/300px 30px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hdr{padding-bottom:52px;background:color-mix(in srgb,var(--band) 86%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 L0 12 Q20.0 0 40 12 Q60.0 4 80 12 Q100.0 0 120 12 Q140.0 4 160 12 Q180.0 0 200 12 Q220.0 4 240 12 Q260.0 0 280 12 Q300.0 4 320 12 L300 30 Z' fill='%23256b47'/%3E%3Cpath d='M0 30 L0 20 Q15.0 6 30 20 Q45.0 10 60 20 Q75.0 6 90 20 Q105.0 10 120 20 Q135.0 6 150 20 Q165.0 10 180 20 Q195.0 6 210 20 Q225.0 10 240 20 Q255.0 6 270 20 Q285.0 10 300 20 L300 30 Z' fill='%23174a33'/%3E%3C/svg%3E") repeat-x left bottom/300px 30px}}
 .priv{background:var(--panel);border-bottom:1px solid var(--line)}
 .priv .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;padding-top:12px;padding-bottom:12px;font-size:1rem}
 .priv b{color:var(--ink)}
@@ -155,7 +156,50 @@ footer{background:var(--band);color:var(--band-ink);padding:22px 0;font-size:1re
 footer a{color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:600px){.hdr .wrap{grid-template-columns:minmax(0,1fr)}.tools{justify-content:flex-start}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l) ": ";font-weight:700}}
-@media print{.hdr .tools,.priv,.steps,.nav,.mini,.board,.ai button,.exp,.band,footer,.skip,.exbar{display:none!important}.step{display:block!important;border:0;background:#fff}.layout{display:block}body{font-size:12pt;color:#000;background:#fff}}
+/* Glass finish */
+:root{--glass:light-dark(rgb(255 255 255/.66),rgb(18 52 38/.55));--glass2:light-dark(rgb(255 255 255/.82),rgb(14 40 29/.74));--inner:light-dark(rgb(255 255 255/.62),rgb(22 60 44/.55));--gline:light-dark(rgb(255 255 255/.8),rgb(190 255 215/.16));--gedge:light-dark(rgb(255 255 255/.95),rgb(200 255 220/.22));--gshadow:light-dark(rgb(24 40 110/.16),rgb(0 0 0/.45));--blur:blur(18px) saturate(165%)}
+html{background:light-dark(#eaf0fb,#06170f)}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(42vmax 38vmax at 8% -4%,light-dark(rgb(31 63 209/.30),rgb(52 168 104/.38)),transparent 62%),radial-gradient(36vmax 34vmax at 96% 12%,light-dark(rgb(0 184 255/.26),rgb(18 128 122/.36)),transparent 62%),radial-gradient(46vmax 40vmax at 72% 104%,light-dark(rgb(255 212 0/.24),rgb(181 227 111/.18)),transparent 62%),radial-gradient(34vmax 32vmax at -4% 78%,light-dark(rgb(64 200 170/.20),rgb(8 96 62/.42)),transparent 62%)}
+.step,.bcard,.tcard,details,.priv,.mini{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--gline);box-shadow:inset 0 1px 0 var(--gedge),0 14px 34px -10px var(--gshadow)}
+.priv{border-width:0 0 1px}
+.mini{border-width:0 0 1px;box-shadow:0 8px 20px -12px var(--gshadow)}
+.step{border-radius:22px}
+.bcard{background:var(--glass2);border-radius:22px}
+.hdr{background:color-mix(in srgb,var(--band) 86%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 -1px 0 rgb(255 255 255/.18)}
+footer{background:color-mix(in srgb,var(--band) 90%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.exbar{background:color-mix(in srgb,var(--warnbg) 82%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.band{border-top:1px solid var(--gline)}
+.band.alt{background:light-dark(rgb(255 255 255/.30),rgb(10 34 24/.35))}
+.ai{background:var(--inner);border:1px solid color-mix(in srgb,var(--brand) 45%,transparent);box-shadow:inset 0 1px 0 var(--gedge)}
+.cond,.res,.docs li,.opts label,.drop{background:var(--inner);border-color:var(--gline);box-shadow:inset 0 1px 0 var(--gedge)}
+.opts label{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+.opts label:has(input:checked){background:color-mix(in srgb,var(--brand) 14%,var(--inner))}
+.drop{border-color:color-mix(in srgb,var(--line) 90%,transparent)}
+.test{box-shadow:inset 0 1px 0 var(--gedge)}
+.test.s-strong,.chip.s-strong{background:color-mix(in srgb,var(--okbg) 82%,transparent)}
+.test.s-needs,.chip.s-needs{background:color-mix(in srgb,var(--warnbg) 82%,transparent)}
+.test.s-gap,.chip.s-gap{background:color-mix(in srgb,var(--badbg) 82%,transparent)}
+.test.s-na,.chip.s-na{background:color-mix(in srgb,var(--nabg) 82%,transparent)}
+.test.s-none,.chip.s-none{background:color-mix(in srgb,var(--offbg) 82%,transparent)}
+.btn{background:var(--inner);box-shadow:inset 0 1px 0 var(--gedge),0 6px 16px -8px var(--gshadow)}
+.btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 80%,#fff),var(--brand));border-color:transparent;box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 10px 24px -10px color-mix(in srgb,var(--brand) 75%,transparent)}
+.btn.bad{background:var(--inner)}
+.steps button{background:var(--glass);border:1px solid var(--gline);box-shadow:inset 0 1px 0 var(--gedge),0 4px 12px -8px var(--gshadow)}
+.steps button[aria-current=step]{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 80%,#fff),var(--brand));border-color:transparent}
+.tools button{background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.6);box-shadow:inset 0 1px 0 rgb(255 255 255/.25)}
+.bar{background:var(--inner);border:1px solid var(--gline);box-shadow:inset 0 2px 6px -2px var(--gshadow)}
+.bar i{box-shadow:inset 0 1px 0 rgb(255 255 255/.45)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:light-dark(rgb(255 255 255/.94),rgb(18 46 34/.96));--glass2:var(--glass);--inner:var(--card)}}
+html.solid{background:var(--bg)}
+html.solid body::before{display:none}
+html.solid .step,html.solid .bcard,html.solid .tcard,html.solid details,html.solid .priv,html.solid .mini,html.solid .hdr,html.solid footer,html.solid .exbar{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.solid .step,html.solid .priv,html.solid .band.alt{background:var(--panel)}
+html.solid .bcard,html.solid .tcard,html.solid details,html.solid .mini,html.solid .ai,html.solid .cond,html.solid .res,html.solid .docs li,html.solid .opts label,html.solid .drop,html.solid .btn,html.solid .steps button,html.solid .bar{background:var(--card);box-shadow:none;border-color:var(--line)}
+html.solid .bcard{border:2px solid var(--ink)}
+html.solid .hdr,html.solid footer{background-color:var(--band)}
+html.solid .exbar{background:var(--warnbg)}
+@media print{body::before{display:none}.hdr .tools,.priv,.steps,.nav,.mini,.board,.ai button,.exp,.band,footer,.skip,.exbar{display:none!important}.step{display:block!important;border:0;background:#fff}.layout{display:block}body{font-size:12pt;color:#000;background:#fff}}
 </style>
 </head>
 <body>
@@ -170,6 +214,7 @@ footer a{color:#fff}
   <div class="tools" role="group" aria-label="Page settings">
    <button type="button" id="tSize" aria-label="Change the text size">Text size: Normal</button>
    <button type="button" id="tTheme" aria-label="Change the colour theme">Theme: Auto</button>
+   <button type="button" id="tGlass" aria-label="Turn the glass effect on or off">Glass: On</button>
    <button type="button" id="tEx">Show an example</button>
    <button type="button" id="tClear">Clear all</button>
   </div>
@@ -682,6 +727,10 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s
 let theme=store.get('dspTheme')||'auto',size=Number(store.get('dspSize'))||1;
 function applyTheme(){if(theme==='auto'){THEME0?root.setAttribute('data-theme',THEME0):root.removeAttribute('data-theme');}else root.setAttribute('data-theme',theme);$('#tTheme').textContent='Theme: '+{auto:'Auto',light:'Light',dark:'Dark'}[theme];}
 function applySize(){root.classList.toggle('t2',size===2);root.classList.toggle('t3',size===3);$('#tSize').textContent='Text size: '+['','Normal','Large','Larger'][size];}
+const noGlass=window.matchMedia&&matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches;
+let glass=store.get('dspGlass')||(noGlass?'off':'on');
+function applyGlass(){root.classList.toggle('solid',glass==='off');$('#tGlass').textContent='Glass: '+(glass==='on'?'On':'Off');}
+$('#tGlass').onclick=()=>{glass=glass==='on'?'off':'on';store.set('dspGlass',glass);applyGlass();};
 $('#tTheme').onclick=()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('dspTheme',theme);applyTheme();};
 $('#tSize').onclick=()=>{size=size%3+1;store.set('dspSize',String(size));applySize();};
 function reset(){S=blank();DOCS=[];STRAT=null;$('#aiOut').textContent='';$('#aiStatus').textContent='';$('#cpBox').hidden=true;$('#cpBox').value='';xs.textContent='';fillForm();renderDocs();$('#exbar').hidden=true;update();}
@@ -690,7 +739,7 @@ $('#exOff').onclick=()=>{reset();go(1);};
 $('#tEx').onclick=()=>{S={...blank(),age:'52',res:'res10',pay:'jsp',conds:[{id:uid(),name:'Lumbar disc prolapse with left leg radiculopathy',table:'4',by:'spec',lasts:'yes',treat:'done',level:'10',ev:['gp','spec','test'],evDate:'2026-08'},{id:uid(),name:'Major depressive disorder',table:'5',by:'gp',lasts:'yes',treat:'done',level:'10',ev:['gp'],evDate:'2026-10'}],working:'no',hours:'',can15:'no',retrain:'no',prov:'wfa',months:'14',early:'no',stuck:'no',last:'rejected',lastDate:(()=>{const d=new Date();d.setDate(d.getDate()-40);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})(),lastReason:'pos',paste:''};DOCS=[];STRAT=null;$('#aiOut').textContent='';fillForm();renderDocs();$('#exbar').hidden=false;update();go(8);};
 
 $('#tblRef').innerHTML=TABLES.map(([n,name,d])=>`<tr><td data-l="Table">${n}. ${esc(name)}</td><td data-l="Used when">${esc(d)}</td></tr>`).join('');
-applyTheme();applySize();fillForm();renderSteps();update();go(1,false);
+applyTheme();applySize();applyGlass();fillForm();renderSteps();update();go(1,false);
 
 (async()=>{try{if(window.claude&&window.claude.use){const [s,d]=await Promise.all([window.claude.use('sample'),window.claude.use('downloads')]);SAMPLE=s;DL=d;if(SAMPLE)LIMITS=await SAMPLE.limits().catch(()=>null);}}catch(e){}
  $('#aiGo').hidden=!SAMPLE;$('#aiNote').textContent=SAMPLE?'Claude uses your own Claude account. Claude asks your permission the first time. Your documents go to Claude only when you press the button.':'Claude is available when you open this tool inside Claude. The ratings above still work everywhere.';
