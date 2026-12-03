@@ -43,7 +43,7 @@ a{color:var(--brand)}
 .hdr h1{font-size:clamp(2rem,4.4vw,2.9rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
 .hdr p{margin:0;max-width:62ch;font-size:1.1rem}
 .back{display:inline-block;color:var(--band-ink);font-weight:700;margin:0 0 6px;padding:10px 0;text-underline-offset:3px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:32rem}
 .tools button{background:transparent;color:var(--band-ink);border:2px solid #ffffffb0;border-radius:10px;padding:8px 12px;font:inherit;font-size:.95rem;min-height:44px;cursor:pointer}
 .tools button:hover{background:#ffffff22}
 .hdr{position:relative}
@@ -83,7 +83,7 @@ textarea{min-height:140px;resize:vertical}
 .cond .ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
 .tdesc{font-size:1rem;color:var(--mute);margin-top:6px}
 .board{position:relative}
-@media(min-width:980px){.board{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}}
+@media(min-width:980px){.board{position:sticky;top:16px;align-self:start}}
 .bcard{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:20px}
 .bcard h2{font-size:1.45rem;line-height:1.15;margin:0 0 4px}
 .bcard>p{margin:0 0 14px;color:var(--mute);font-size:1rem}
@@ -739,6 +739,9 @@ $('#exOff').onclick=()=>{reset();go(1);};
 $('#tEx').onclick=()=>{S={...blank(),age:'52',res:'res10',pay:'jsp',conds:[{id:uid(),name:'Lumbar disc prolapse with left leg radiculopathy',table:'4',by:'spec',lasts:'yes',treat:'done',level:'10',ev:['gp','spec','test'],evDate:'2026-08'},{id:uid(),name:'Major depressive disorder',table:'5',by:'gp',lasts:'yes',treat:'done',level:'10',ev:['gp'],evDate:'2026-10'}],working:'no',hours:'',can15:'no',retrain:'no',prov:'wfa',months:'14',early:'no',stuck:'no',last:'rejected',lastDate:(()=>{const d=new Date();d.setDate(d.getDate()-40);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})(),lastReason:'pos',paste:''};DOCS=[];STRAT=null;$('#aiOut').textContent='';fillForm();renderDocs();$('#exbar').hidden=false;update();go(8);};
 
 $('#tblRef').innerHTML=TABLES.map(([n,name,d])=>`<tr><td data-l="Table">${n}. ${esc(name)}</td><td data-l="Used when">${esc(d)}</td></tr>`).join('');
+/* a board taller than the window scrolls with the page until its bottom shows, then it sticks: no inner scrollbar */
+const board=$('.board');function fitBoard(){if(innerWidth<980){board.style.top='';return;}const h=board.offsetHeight,vh=innerHeight;board.style.top=(h+32>vh?vh-h-16:16)+'px';}
+const boardRO=new ResizeObserver(fitBoard);boardRO.observe(board);addEventListener('resize',fitBoard);
 applyTheme();applySize();applyGlass();fillForm();renderSteps();update();go(1,false);
 
 (async()=>{try{if(window.claude&&window.claude.use){const [s,d]=await Promise.all([window.claude.use('sample'),window.claude.use('downloads')]);SAMPLE=s;DL=d;if(SAMPLE)LIMITS=await SAMPLE.limits().catch(()=>null);}}catch(e){}
