@@ -117,6 +117,7 @@
   .more { margin-top: 6px; padding: 6px 12px; min-height: 44px; font-size: 14px; }
   .more[hidden], [hidden] { display: none !important; }
   .host { color: var(--dim); font-family: var(--mono); font-size: 12px; word-break: break-all; }
+  .note { color: var(--dim); font-size: 12px; margin-top: 6px; overflow-wrap: normal; word-break: normal; }
 </style>
 </head>
 <body>
@@ -448,7 +449,7 @@
              '<button type="button" class="more" aria-expanded="false" hidden>Show more</button></td>' +
              "<td><a href='" + esc(r.url) + "' target='_blank' rel='noopener'>Open<span style='position:absolute;left:-9999px'> (opens in a new tab)</span></a></td>" +
              "<td><span class='tag " + r.check + "'>" + r.check + "</span>" +
-             (r.note ? "<div class='host' style='margin-top:6px'>" + esc(r.note) + "</div>" : "") + "</td></tr>";
+             (r.note ? "<div class='note'>" + esc(r.note) + "</div>" : "") + "</td></tr>";
     }, empty);
     setupSnippets();
 
