@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phosphor ISTL</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<style>
+  :root {
+    --bg: #0b0f0c;
+    --panel: #121a14;
+    --line: #23352a;
+    --ink: #d9f5e1;
+    --dim: #7fa58c;
+    --glow: #5cff8a;
+    --warn: #ffcf5c;
+    --font: "Helvetica Neue", Arial, sans-serif;
+    --mono: "Menlo", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 2px solid var(--line);
+  }
+  .brand { font-size: 22px; font-weight: 800; letter-spacing: 2px; color: var(--glow); }
+  .brand span { color: var(--ink); }
+  button {
+    font: inherit;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--line);
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  button:hover, button.on { border-color: var(--glow); color: var(--glow); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  .search {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .search input {
+    flex: 1;
+    font: inherit;
+    font-size: 18px;
+    padding: 14px 16px;
+    background: var(--panel);
+    color: var(--ink);
+    border: 2px solid var(--line);
+    min-width: 0;
+  }
+  .search input:focus { outline: none; border-color: var(--glow); }
+  .search button { background: var(--glow); color: #04130a; border-color: var(--glow); font-weight: 700; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .hint { color: var(--dim); font-size: 14px; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 2px solid var(--line); padding: 16px; }
+  .panel h2 { margin: 0 0 12px; font-size: 14px; letter-spacing: 1px; color: var(--dim); text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  td a { color: var(--glow); }
+  .tag { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border: 1px solid var(--line); }
+  .tag.confirmed { color: var(--glow); border-color: var(--glow); }
+  .tag.likely { color: var(--warn); border-color: var(--warn); }
+  .chain { list-style: none; padding: 0; margin: 0; }
+  .chain li { padding: 8px 0 8px 14px; border-left: 3px solid var(--line); margin-left: 6px; font-size: 14px; }
+  .chain li.done { border-color: var(--glow); }
+  .status { color: var(--dim); font-size: 14px; min-height: 20px; }
+  dialog {
+    background: var(--panel);
+    color: var(--ink);
+    border: 2px solid var(--glow);
+    padding: 20px;
+    width: min(480px, 92vw);
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.7); }
+  dialog label { display: block; margin: 12px 0 6px; font-size: 14px; color: var(--dim); }
+  dialog input {
+    width: 100%;
+    font: inherit;
+    padding: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    border: 2px solid var(--line);
+  }
+  dialog p { font-size: 13px; color: var(--dim); }
+  .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .filters { grid-template-columns: 1fr; } }
+  .filters input[type=text], .filters select {
+    display: block; width: 100%; font: inherit; font-size: 16px; padding: 10px; margin-top: 4px;
+    background: var(--bg); color: var(--ink); border: 2px solid var(--line); min-height: 44px;
+  }
+  .filters input[type=text]:focus, .filters select:focus { outline: none; border-color: var(--glow); }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 22px; }
+  .check input { width: 22px; height: 22px; accent-color: var(--glow); }
+  .filter-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+  button:focus-visible, a:focus-visible, input[type=checkbox]:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+  .snip {
+    color: var(--dim); font-size: 14px; line-height: 1.5; margin-top: 4px;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  }
+  .snip.open { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+  .more { margin-top: 6px; padding: 6px 12px; min-height: 44px; font-size: 14px; }
+  .more[hidden], [hidden] { display: none !important; }
+  .host { color: var(--dim); font-family: var(--mono); font-size: 12px; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">PHOSPHOR <span>ISTL</span></div>
+  <button id="settingsBtn">Settings</button>
+</header>
+
+<main>
+  <form class="search" id="searchForm">
+    <input id="q" type="text" placeholder="Search. Try: site:gov.au  or  filetype:pdf" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="web" class="on">Web</button>
+    <button data-tab="commons">Commons images</button>
+    <button data-tab="wiki">Wikipedia</button>
+  </div>
+
+  <div class="panel" id="webOpts" style="margin-bottom:16px;">
+    <h2>Web Filters</h2>
+    <div class="filters">
+      <label class="hint">Exact phrase
+        <input id="fPhrase" type="text" placeholder="e.g. closed-loop hydro" autocomplete="off">
+      </label>
+      <label class="hint">Only this site (use a comma for more than one)
+        <input id="fSite" type="text" placeholder="e.g. vic.gov.au" autocomplete="off">
+      </label>
+      <label class="hint">Leave out this site (use a comma for more than one)
+        <input id="fExclude" type="text" placeholder="e.g. facebook.com" autocomplete="off">
+      </label>
+      <label class="hint">File type
+        <select id="fType">
+          <option value="">Any</option>
+          <option value="pdf">PDF</option>
+          <option value="doc">Word (doc, docx)</option>
+          <option value="xls">Excel (xls, xlsx)</option>
+        </select>
+      </label>
+      <label class="hint">Recent
+        <select id="recency">
+          <option value="">Any time</option>
+          <option value="day">Past day</option>
+          <option value="week">Past week</option>
+          <option value="month">Past month</option>
+          <option value="year">Past year</option>
+        </select>
+      </label>
+      <label class="hint check">
+        <input id="deep" type="checkbox"> Deep search (uses 2 credits)
+      </label>
+    </div>
+    <div class="filter-actions"><button type="button" id="clearFilters">Clear filters</button></div>
+  </div>
+  <p class="hint" id="hint">Web needs a search key (Settings). Commons and Wikipedia need no key.</p>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Results</h2>
+      <table>
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="results"><tr><td style="color:var(--dim)">Run a search to see results.</td></tr></tbody>
+      </table>
+    </section>
+
+    <aside class="panel">
+      <h2>Source Chain</h2>
+      <ol class="chain" id="chain"><li>No chain yet.</li></ol>
+    </aside>
+  </div>
+</main>
+
+<dialog id="settingsDlg">
+  <form method="dialog">
+    <h2 style="margin:0 0 8px;color:var(--glow);font-size:18px;">Settings</h2>
+    <p>Your key stays in this browser only. Anyone with this file open on this device can see it, so do not share the file with the key inside it.</p>
+    <label for="tavilyKey">Tavily API key (for Web tab)</label>
+    <input id="tavilyKey" type="password" autocomplete="off">
+    <div class="row">
+      <button value="cancel">Close</button>
+      <button id="saveSettings" value="default" style="background:var(--glow);color:#04130a;border-color:var(--glow);font-weight:700;">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  // Keep this store name. The saved key from the first version stays in use.
+  var KEY_STORE = "phosphor-istl-brave-key";
+  var state = { tab: "web", rows: [] };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var strip = function (html) {
+    var d = document.createElement("div");
+    d.innerHTML = html || "";
+    return (d.textContent || "").trim();
+  };
+
+  // BEGIN PURE (no page access below this line, so these parts can be tested alone)
+
+  // File types and the URL endings that match them.
+  var TYPE_ENDINGS = { pdf: ["pdf"], doc: ["doc", "docx"], xls: ["xls", "xlsx"], ppt: ["ppt", "pptx"], txt: ["txt"], csv: ["csv"] };
+
+  // Make "https://www.abc.net.au/news" into "abc.net.au".
+  function cleanDomain(s) {
+    var d = String(s || "").trim().toLowerCase();
+    d = d.replace(/^-?site:/, "").replace(/^[a-z]+:\/\//, "");
+    d = d.split(/[\/?#]/)[0].split(":")[0];
+    d = d.replace(/^\*\./, "").replace(/^www\./, "").replace(/^\.+|\.+$/g, "");
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) ? d : "";
+  }
+
+  function splitDomains(s) {
+    return String(s || "").split(/[\s,;]+/).map(cleanDomain).filter(Boolean);
+  }
+
+  function uniq(list) {
+    return list.filter(function (v, i) { return list.indexOf(v) === i; });
+  }
+
+  // Letters and numbers only, lower case, single spaces. Quotes, dashes and line breaks do not stop a match.
+  function norm(s) {
+    return String(s || "").replace(/\]\([^)]*\)/g, " ").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  function phraseIn(text, phrase) {
+    var p = norm(phrase);
+    if (!p) return true;
+    return (" " + norm(text) + " ").indexOf(" " + p + " ") !== -1;
+  }
+
+  function hostOf(url) {
+    var m = String(url || "").toLowerCase().match(/^[a-z]+:\/\/([^\/?#:]+)/);
+    return m ? m[1].replace(/^www\./, "") : "";
+  }
+
+  function hostMatches(host, domain) {
+    return host === domain || host.slice(-(domain.length + 1)) === "." + domain;
+  }
+
+  function urlHasType(url, type) {
+    var endings = TYPE_ENDINGS[type] || [type];
+    var path = String(url || "").toLowerCase().split(/[?#]/)[0].replace(/\/+$/, "");
+    return endings.some(function (e) { return path.slice(-(e.length + 1)) === "." + e; });
+  }
+
+  // Build the Tavily request from the typed words and the filter boxes.
+  // f = { phrase, site, exclude, type, recency, deep }
+  function buildWebRequest(raw, f) {
+    f = f || {};
+    var phrases = [], inc = [], exc = [], types = [], words = [];
+    var tokens = String(raw || "").match(/-?"[^"]*"|\S+/g) || [];
+    tokens.forEach(function (t) {
+      var m;
+      if ((m = t.match(/^"(.*)"$/))) {
+        if (m[1].trim()) { phrases.push(m[1].trim()); words.push('"' + m[1].trim() + '"'); }
+      }
+      else if ((m = t.match(/^site:(.+)$/i))) inc = inc.concat(splitDomains(m[1]));
+      else if ((m = t.match(/^-site:(.+)$/i))) exc = exc.concat(splitDomains(m[1]));
+      else if ((m = t.match(/^(?:filetype|ext):(\w+)$/i))) types.push(m[1].toLowerCase());
+      else words.push(t);
+    });
+    var fp = String(f.phrase || "").replace(/"/g, "").replace(/\s+/g, " ").trim();
+    if (fp) { phrases.push(fp); words.push('"' + fp + '"'); }
+    inc = uniq(inc.concat(splitDomains(f.site)));
+    exc = uniq(exc.concat(splitDomains(f.exclude)));
+    if (f.type) types.push(String(f.type).toLowerCase());
+    types = uniq(types);
+
+    var badSite = (String(f.site || "").trim() && !splitDomains(f.site).length) ||
+                  (String(f.exclude || "").trim() && !splitDomains(f.exclude).length);
+    if (badSite) return { error: "A site box has no correct site name. Type a name like vic.gov.au." };
+
+    var query = words.join(" ").trim();
+    if (!query) return { error: "Type some words or an exact phrase. Site and file type filters need words to search for." };
+    if (types.length) query += " " + types.map(function (t) { return "filetype:" + t; }).join(" ");
+
+    // Ask for more results when this page removes the wrong file types.
+    var body = { query: query, max_results: types.length ? 20 : 10 };
+    if (phrases.length) {
+      body.exact_match = true;          // Tavily: only pages with the quoted phrase
+      body.include_raw_content = true;  // Page text, so this page can check the phrase too
+    }
+    if (inc.length) { body.include_domains = inc; body.include_domains_mode = "restrict"; }
+    if (exc.length) body.exclude_domains = exc;
+    if (["day", "week", "month", "year"].indexOf(f.recency) !== -1) body.time_range = f.recency;
+    if (f.deep) body.search_depth = "advanced";
+
+    return { body: body, phrases: phrases, inc: inc, exc: exc, types: types };
+  }
+
+  // Check each result against the filters. Remove the results that fail.
+  function checkResults(items, req) {
+    var out = { rows: [], dropType: 0, dropSite: 0, dropPhrase: 0, notChecked: 0 };
+    (items || []).forEach(function (r) {
+      var host = hostOf(r.url);
+      if (req.inc.length && !req.inc.some(function (d) { return hostMatches(host, d); })) { out.dropSite++; return; }
+      if (req.exc.some(function (d) { return hostMatches(host, d); })) { out.dropSite++; return; }
+      if (req.types.length && !req.types.some(function (t) { return urlHasType(r.url, t); })) { out.dropType++; return; }
+      var check = "likely", note = "";
+      if (req.phrases.length) {
+        var shown = (r.title || "") + " " + (r.content || "");
+        var page = shown + " " + (r.raw_content || "");
+        var all = req.phrases.every(function (p) { return phraseIn(page, p); });
+        if (!all && r.raw_content) { out.dropPhrase++; return; }
+        if (all) { check = "confirmed"; note = "Phrase found"; }
+        else { out.notChecked++; note = "Page text not sent, phrase not checked"; }
+      }
+      out.rows.push({ title: r.title || r.url, url: r.url, host: host, desc: r.content || "", check: check, note: note });
+    });
+    return out;
+  }
+
+  // Commons and Wikipedia get the plain words only.
+  function plainQuery(q) {
+    return String(q || "").replace(/(^|\s)-?(site|filetype|ext):\S+/gi, " ").replace(/"/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  // Turn a Tavily error into a plain message.
+  function errorText(status, data) {
+    var detail = "";
+    if (data && data.detail) {
+      if (typeof data.detail === "string") detail = data.detail;
+      else if (data.detail.error) detail = data.detail.error;
+      else if (Array.isArray(data.detail)) detail = data.detail.map(function (d) { return d.msg; }).join("; ");
+    }
+    var msg = {
+      400: "The search service did not accept the request.",
+      401: "The Tavily key is wrong or missing. Check the key in Settings.",
+      422: "The search service did not accept a filter.",
+      429: "Too many searches in a short time. Wait a minute and try again.",
+      432: "Your Tavily plan limit is used up.",
+      433: "Your Tavily pay-as-you-go limit is used up."
+    }[status] || "Web search failed.";
+    return msg + " (Code " + status + (detail ? ": " + detail : "") + ")";
+  }
+
+  // END PURE
+
+  function setStatus(msg) { $("status").textContent = msg; }
+  function count(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  function setHeaders(cols) {
+    $("thead").innerHTML = cols.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("");
+  }
+
+  function setChain(items) {
+    $("chain").innerHTML = items.length
+      ? items.map(function (it) {
+          return '<li class="' + (it.done ? "done" : "") + '">' + it.text +
+                 (it.tag ? ' <span class="tag ' + it.tag + '">' + it.tag + "</span>" : "") + "</li>";
+        }).join("")
+      : "<li>No chain yet.</li>";
+  }
+
+  function renderRows(rows, cols, render, emptyMsg) {
+    setHeaders(cols);
+    if (!rows.length) {
+      $("results").innerHTML = '<tr><td colspan="' + cols.length + '" style="color:var(--dim)">' + esc(emptyMsg || "No results.") + "</td></tr>";
+      return;
+    }
+    $("results").innerHTML = rows.map(render).join("");
+  }
+
+  // Show "Show more" only on snippets that are cut short.
+  function setupSnippets() {
+    document.querySelectorAll("#results .snip").forEach(function (el) {
+      var btn = el.nextElementSibling;
+      if (!btn || !btn.classList.contains("more")) return;
+      btn.hidden = el.scrollHeight <= el.clientHeight + 2;
+    });
+  }
+
+  function readFilters() {
+    return {
+      phrase: $("fPhrase").value,
+      site: $("fSite").value,
+      exclude: $("fExclude").value,
+      type: $("fType").value,
+      recency: $("recency").value,
+      deep: $("deep").checked
+    };
+  }
+
+  // ---------- Web (Tavily Search API, needs key) ----------
+  async function searchWeb(raw) {
+    var key = localStorage.getItem(KEY_STORE);
+    if (!key) {
+      state.rows = [];
+      renderRows([], ["Result", "Link", "Check"], null, "Add a Tavily key in Settings to search the Web tab.");
+      throw new Error("No Tavily key. Add the key in Settings.");
+    }
+    var req = buildWebRequest(raw, readFilters());
+    if (req.error) {
+      state.rows = [];
+      throw new Error(req.error);
+    }
+
+    var res = await fetch("https://api.tavily.com/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify(req.body)
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok) { state.rows = []; throw new Error(errorText(res.status, data)); }
+
+    var items = (data && data.results) || [];
+    var checked = checkResults(items, req);
+    state.rows = checked.rows;
+
+    var empty = "No results.";
+    if (items.length && !checked.rows.length) empty = "No results passed the filters. Try fewer filters.";
+    else if (!items.length && req.inc.length) empty = "No results. Try the full site name, for example www.vic.gov.au.";
+
+    renderRows(state.rows, ["Result", "Link", "Check"], function (r) {
+      return "<tr><td>" + esc(r.title) + '<div class="host">' + esc(r.host) + "</div>" +
+             '<div class="snip">' + esc(r.desc) + "</div>" +
+             '<button type="button" class="more" aria-expanded="false" hidden>Show more</button></td>' +
+             "<td><a href='" + esc(r.url) + "' target='_blank' rel='noopener'>Open<span style='position:absolute;left:-9999px'> (opens in a new tab)</span></a></td>" +
+             "<td><span class='tag " + r.check + "'>" + r.check + "</span>" +
+             (r.note ? "<div class='host' style='margin-top:6px'>" + esc(r.note) + "</div>" : "") + "</td></tr>";
+    }, empty);
+    setupSnippets();
+
+    var chain = [{ text: "Query sent to Tavily: " + esc(req.body.query), done: true },
+                 { text: count(items.length, "result") + " returned", done: true }];
+    if (req.phrases.length) chain.push({ text: "Exact phrase checked: " + (checked.rows.length - checked.notChecked) + " found, " + checked.dropPhrase + " removed" + (checked.notChecked ? ", " + checked.notChecked + " not checked" : ""), done: true, tag: checked.notChecked ? "likely" : "confirmed" });
+    if (req.inc.length || req.exc.length) chain.push({ text: "Site filter: " + checked.dropSite + " removed", done: true, tag: "confirmed" });
+    if (req.types.length) chain.push({ text: "File type " + esc(req.types.join(", ")) + ": " + checked.dropType + " removed", done: true, tag: "confirmed" });
+    if (req.body.time_range) chain.push({ text: "Recent: past " + esc(req.body.time_range) + " (Tavily guesses the date)", done: true, tag: "likely" });
+    chain.push({ text: count(checked.rows.length, "result") + " shown", done: true });
+    setChain(chain);
+  }
+
+  // ---------- Commons images (no key) ----------
+  async function searchCommons(q) {
+    var url = "https://commons.wikimedia.org/w/api.php?origin=*&format=json&action=query" +
+      "&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch=" + encodeURIComponent(q) +
+      "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=300";
+    var res = await fetch(url);
+    if (!res.ok) throw new Error("Commons search failed (" + res.status + ").");
+    var data = await res.json();
+    var pages = (data.query && data.query.pages) ? Object.values(data.query.pages) : [];
+    state.rows = pages.map(function (p) {
+      var info = (p.imageinfo && p.imageinfo[0]) || {};
+      var meta = info.extmetadata || {};
+      return {
+        title: (p.title || "").replace(/^File:/, ""),
+        page: info.descriptionurl || "",
+        thumb: info.thumburl || "",
+        artist: meta.Artist ? strip(meta.Artist.value) : "Unknown",
+        licence: meta.LicenseShortName ? meta.LicenseShortName.value : "Not stated",
+        check: "confirmed"
+      };
+    });
+    renderRows(state.rows, ["Image", "Photographer", "Licence", "Page"], function (r) {
+      return "<tr><td>" + (r.thumb ? "<img src='" + esc(r.thumb) + "' alt='' style='width:90px;display:block;margin-bottom:6px'>" : "") + esc(r.title) + "</td>" +
+             "<td>" + esc(r.artist) + "</td>" +
+             "<td>" + esc(r.licence) + "</td>" +
+             "<td><a href='" + esc(r.page) + "' target='_blank' rel='noopener'>File page</a></td></tr>";
+    });
+    var first = state.rows[0];
+    setChain([
+      { text: "Commons file found: " + esc(first ? first.title : "none"), done: !!first, tag: "confirmed" },
+      { text: "Photographer credit: " + esc(first ? first.artist : "-"), done: !!first, tag: "confirmed" },
+      { text: "Next: search the photographer's handle on Flickr (needs Flickr key)", done: false, tag: "likely" }
+    ]);
+  }
+
+  // ---------- Wikipedia (no key) ----------
+  async function searchWiki(q) {
+    var url = "https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&list=search&srlimit=15&srsearch=" + encodeURIComponent(q);
+    var res = await fetch(url);
+    if (!res.ok) throw new Error("Wikipedia search failed (" + res.status + ").");
+    var data = await res.json();
+    var items = (data.query && data.query.search) || [];
+    state.rows = items.map(function (r) {
+      return {
+        title: r.title,
+        url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(r.title.replace(/ /g, "_")),
+        desc: strip(r.snippet),
+        check: "confirmed"
+      };
+    });
+    renderRows(state.rows, ["Article", "Summary", "Page"], function (r) {
+      return "<tr><td>" + esc(r.title) + "</td><td style='color:var(--dim);font-size:13px'>" + esc(r.desc) + "</td>" +
+             "<td><a href='" + esc(r.url) + "' target='_blank' rel='noopener'>Open</a></td></tr>";
+    });
+    setChain([{ text: "Wikipedia searched: " + items.length + " articles", done: true, tag: "confirmed" }]);
+  }
+
+  // ---------- Controller ----------
+  var runners = { web: searchWeb, commons: searchCommons, wiki: searchWiki };
+  var hints = {
+    web: "Web needs a Tavily key (Settings). You can also type site:, -site: and filetype: in the search box.",
+    commons: "Photos from Wikimedia Commons. No key needed. Licence and photographer are shown. Web filters are not used here.",
+    wiki: "Articles from English Wikipedia. No key needed. Web filters are not used here."
+  };
+
+  async function run() {
+    var raw = $("q").value.trim();
+    var phraseOnly = state.tab === "web" && $("fPhrase").value.trim();
+    if (!raw && !phraseOnly) { setStatus("Type some words to search."); return; }
+    var q = state.tab === "web" ? raw : plainQuery(raw);
+    if (!q && state.tab !== "web") { setStatus("Type some words to search."); return; }
+    setStatus("Searching...");
+    try {
+      await runners[state.tab](q);
+      setStatus("Done. " + count(state.rows.length, "result") + ".");
+    } catch (err) {
+      var m = err && err.message ? err.message : "Unknown error";
+      if (err instanceof TypeError) {
+        setStatus("Could not reach the search service. If this page opened in a file preview or an app, open the file in Chrome and try again.");
+      } else {
+        setStatus(m);
+      }
+    }
+  }
+
+  function showTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll("#tabs button").forEach(function (b) {
+      var on = b.getAttribute("data-tab") === tab;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("webOpts").hidden = tab !== "web";
+    $("hint").textContent = hints[tab];
+  }
+
+  document.querySelectorAll("#tabs button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      showTab(btn.getAttribute("data-tab"));
+      if ($("q").value.trim()) run();
+    });
+  });
+
+  $("searchForm").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+
+  // Show more / Show less on long snippets
+  $("results").addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".more") : null;
+    if (!btn) return;
+    var snip = btn.previousElementSibling;
+    var open = snip.classList.toggle("open");
+    btn.textContent = open ? "Show less" : "Show more";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  window.addEventListener("resize", setupSnippets);
+
+  $("clearFilters").addEventListener("click", function () {
+    ["fPhrase", "fSite", "fExclude"].forEach(function (id) { $(id).value = ""; });
+    $("fType").value = "";
+    $("recency").value = "";
+    $("deep").checked = false;
+    setStatus("Filters cleared.");
+  });
+
+  // Settings
+  $("settingsBtn").addEventListener("click", function () {
+    $("tavilyKey").value = localStorage.getItem(KEY_STORE) || "";
+    $("settingsDlg").showModal();
+  });
+  $("saveSettings").addEventListener("click", function (e) {
+    e.preventDefault();
+    var v = $("tavilyKey").value.trim();
+    if (v) localStorage.setItem(KEY_STORE, v); else localStorage.removeItem(KEY_STORE);
+    $("settingsDlg").close();
+    setStatus("Settings saved.");
+  });
+
+  showTab("web");
+})();
+</script>
+</body>
+</html>
