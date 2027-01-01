@@ -44,7 +44,7 @@ a{color:var(--brand)}
 .hdr p{margin:0;max-width:62ch;font-size:1.1rem}
 .back{display:inline-block;color:var(--band-ink);font-weight:700;margin:0 0 6px;padding:10px 0;text-underline-offset:3px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:32rem}
-.tools button{background:transparent;color:var(--band-ink);border:2px solid #ffffffb0;border-radius:10px;padding:8px 12px;font:inherit;font-size:.95rem;min-height:44px;cursor:pointer}
+.tools button{background:transparent;color:var(--band-ink);border:2px solid #ffffffb0;border-radius:10px;padding:6px 10px;font:inherit;font-size:.95rem;min-height:38px;cursor:pointer}
 .tools button:hover{background:#ffffff22}
 .hdr{position:relative}
 :root[data-theme=dark] .hdr{padding-bottom:52px;background:color-mix(in srgb,var(--band) 86%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 L0 12 Q20.0 0 40 12 Q60.0 4 80 12 Q100.0 0 120 12 Q140.0 4 160 12 Q180.0 0 200 12 Q220.0 4 240 12 Q260.0 0 280 12 Q300.0 4 320 12 L300 30 Z' fill='%23256b47'/%3E%3Cpath d='M0 30 L0 20 Q15.0 6 30 20 Q45.0 10 60 20 Q75.0 6 90 20 Q105.0 10 120 20 Q135.0 6 150 20 Q165.0 10 180 20 Q195.0 6 210 20 Q225.0 10 240 20 Q255.0 6 270 20 Q285.0 10 300 20 L300 30 Z' fill='%23174a33'/%3E%3C/svg%3E") repeat-x left bottom/300px 30px}
@@ -57,7 +57,7 @@ a{color:var(--brand)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:40px}
 @media(min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 390px}.mini{display:none!important}}
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
-.steps button{font:inherit;font-size:.95rem;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:44px;cursor:pointer}
+.steps button{font:inherit;font-size:.95rem;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:38px;cursor:pointer}
 .steps button[aria-current=step]{background:var(--brand);border-color:var(--brand);color:var(--bg);font-weight:700}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
 .step h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
@@ -74,7 +74,7 @@ input[type=number],input[type=text],input[type=date],input[type=month],select,te
 textarea{min-height:140px;resize:vertical}
 .field{margin-bottom:18px}
 .nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
-.btn{font:inherit;font-weight:700;border-radius:12px;padding:11px 20px;min-height:48px;cursor:pointer;border:2px solid var(--brand);background:var(--card);color:var(--brand)}
+.btn{font:inherit;font-weight:700;font-size:.9375rem;border-radius:12px;padding:8px 16px;min-height:38px;cursor:pointer;border:2px solid var(--brand);background:var(--card);color:var(--brand)}
 .btn.pri{background:var(--brand);color:var(--bg)}
 .btn.bad{border-color:var(--bad);color:var(--bad)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -113,7 +113,7 @@ textarea{min-height:140px;resize:vertical}
 .chip{display:inline-flex;gap:6px;align-items:center;font-size:.9rem;font-weight:700;border-radius:999px;padding:5px 10px;border:2px solid var(--off);background:var(--offbg);white-space:nowrap}
 .chip svg{width:18px;height:18px}
 .chip.s-strong{color:var(--ok)}.chip.s-needs{color:var(--warn)}.chip.s-gap{color:var(--bad)}.chip.s-na{color:var(--na)}
-.mini .seeplan{flex:none;margin-left:auto;font:inherit;font-size:.95rem;font-weight:700;color:var(--brand);background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer}
+.mini .seeplan{flex:none;margin-left:auto;font:inherit;font-size:.95rem;font-weight:700;color:var(--brand);background:none;border:0;text-decoration:underline;min-height:38px;cursor:pointer}
 .res{background:var(--card);border:2px solid var(--line);border-left-width:8px;border-radius:14px;padding:16px 18px;margin-bottom:14px}
 .res h3{margin:0 0 6px;font-size:1.2rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .res h3 svg{width:26px;height:26px}
@@ -150,7 +150,10 @@ pre.raw{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padd
 .tcard h3{margin:0 0 6px;font-size:1.15rem}
 .tcard p{margin:0;font-size:1rem}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:14px}
-summary{font-weight:700;cursor:pointer;min-height:32px}
+summary{font-weight:700;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;list-style-position:inside}
+summary::-webkit-details-marker{margin-right:8px}
+summary h3{display:inline;font-size:1.15rem;margin:0}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
 .small{font-size:.95rem;color:var(--mute)}
 footer{background:var(--band);color:var(--band-ink);padding:22px 0;font-size:1rem}
 footer a{color:#fff}
@@ -209,14 +212,14 @@ html.solid .exbar{background:var(--warnbg)}
   <div>
    <a class="back" href="index.html">← Finance and Taxation</a>
    <h1>DSP Claim Planner</h1>
-   <p>Check a Disability Support Pension claim against the law, one step at a time. At the end, get a rating for each legal test and a claim strategy.</p>
+   <p>Check a Disability Support Pension (DSP) claim against the law, step by step. Then get a rating for each legal test and a claim strategy.</p>
   </div>
   <div class="tools" role="group" aria-label="Page settings">
-   <button type="button" id="tSize" aria-label="Change the text size">Text size: Normal</button>
+   <button type="button" id="tSize" aria-label="Change the text size">Text Size: Normal</button>
    <button type="button" id="tTheme" aria-label="Change the colour theme">Theme: Auto</button>
    <button type="button" id="tGlass" aria-label="Turn the glass effect on or off">Glass: On</button>
-   <button type="button" id="tEx">Show an example</button>
-   <button type="button" id="tClear">Clear all</button>
+   <button type="button" id="tEx">Show An Example</button>
+   <button type="button" id="tClear">Clear All</button>
   </div>
  </div>
 </header>
@@ -224,7 +227,7 @@ html.solid .exbar{background:var(--warnbg)}
  <span><b>Private.</b> Your answers and documents stay in this browser. Nothing is saved. Close the page to remove them.</span>
  <span><b>Not legal advice.</b> This tool explains the law. For advice, talk to a legal service or an advocate.</span>
 </div></div>
-<div class="exbar" id="exbar" hidden><div class="wrap"><b>Example only.</b> <span>These answers are made up, to show how the tool works.</span> <button type="button" class="btn" id="exOff">Clear the example</button></div></div>
+<div class="exbar" id="exbar" hidden><div class="wrap"><b>Example only.</b> <span>These answers are made up, to show how the tool works.</span> <button type="button" class="btn" id="exOff">Clear The Example</button></div></div>
 <div class="mini" id="mini" aria-label="Claim status"></div>
 
 <div class="wrap layout">
@@ -247,13 +250,13 @@ html.solid .exbar{background:var(--warnbg)}
    </fieldset>
    <div class="field"><label class="lbl" for="pay">Your Centrelink payment now</label>
     <select id="pay" data-k="pay"><option value="">Choose one</option><option value="none">No payment</option><option value="jsp">JobSeeker Payment</option><option value="ya">Youth Allowance</option><option value="pp">Parenting Payment</option><option value="other">Another payment</option></select>
-    <span class="hint">If you get no payment, you can claim JobSeeker Payment while Centrelink assesses your DSP claim.</span></div>
+    <span class="hint">If you get no payment, you can claim JobSeeker Payment while Centrelink checks your DSP claim.</span></div>
    <div class="nav"><span></span><button class="btn pri" data-go="2">Next: Fast Track</button></div>
   </section>
 
   <section class="step" data-step="2" aria-labelledby="h2s" hidden>
    <h2 id="h2s" tabindex="-1">Fast Track Check</h2>
-   <p class="lead">Some conditions qualify on 'manifest' (obvious) grounds. Centrelink then does not need a full points assessment. Tick any that apply. Your medical evidence must confirm it.</p>
+   <p class="lead">Some conditions qualify on 'manifest' (obvious) grounds. Then Centrelink does not need a full points assessment. Tick each one that applies. Your medical evidence must confirm it.</p>
    <fieldset><legend>Do any of these apply to you?</legend>
     <div class="opts">
      <label><input type="checkbox" data-k="manifest" data-multi="1" value="blind">I am permanently blind</label>
@@ -271,14 +274,14 @@ html.solid .exbar{background:var(--warnbg)}
   <section class="step" data-step="3" aria-labelledby="h3s" hidden>
    <h2 id="h3s" tabindex="-1">Your Conditions</h2>
    <p class="lead">Add each condition that affects your ability to work. Centrelink rates what you cannot do, not the name of the condition. Each Impairment Table gives 0, 5, 10, 20 or 30 points. The law needs 20 points or more.</p>
-   <div class="note">Pain during an activity counts as not able to do it. Think about what you can do reliably, every work day, not on a good day.</div>
+   <div class="note">If an activity gives you pain, it counts as an activity that you cannot do. Think about what you can do reliably on each work day, not on a good day.</div>
    <div id="conds"></div>
-   <button type="button" class="btn" id="addCond">Add another condition</button>
+   <button type="button" class="btn" id="addCond">Add Another Condition</button>
    <div class="nav"><button class="btn" data-go="2">Back</button><button class="btn pri" data-go="4">Next: Work</button></div>
   </section>
 
   <section class="step" data-step="4" aria-labelledby="h4s" hidden>
-   <h2 id="h4s" tabindex="-1">Work and Training</h2>
+   <h2 id="h4s" tabindex="-1">Work And Training</h2>
    <p class="lead">The law asks if your condition stops you working 15 hours or more each week in the next 2 years. 'Work' means any work in Australia at minimum wage or more. Centrelink does not look at the jobs in your area.</p>
    <fieldset><legend>Do you work now?</legend>
     <div class="opts"><label><input type="radio" name="working" data-k="working" value="no">No</label><label><input type="radio" name="working" data-k="working" value="yes">Yes</label></div>
@@ -292,16 +295,16 @@ html.solid .exbar{background:var(--warnbg)}
     <span class="hint">Only count training that a person without your condition could finish in 2 years or less.</span>
     <div class="opts"><label><input type="radio" name="retrain" data-k="retrain" value="no">No, my condition stops me training or working after training</label><label><input type="radio" name="retrain" data-k="retrain" value="yes">Yes, I think so</label><label><input type="radio" name="retrain" data-k="retrain" value="unsure">I am not sure</label></div>
    </fieldset>
-   <div class="nav"><button class="btn" data-go="3">Back</button><button class="btn pri" data-go="5">Next: Program of Support</button></div>
+   <div class="nav"><button class="btn" data-go="3">Back</button><button class="btn pri" data-go="5">Next: Program Of Support</button></div>
   </section>
 
   <section class="step" data-step="5" aria-labelledby="h5s" hidden>
-   <h2 id="h5s" tabindex="-1">Program of Support</h2>
+   <h2 id="h5s" tabindex="-1">Program Of Support</h2>
    <p class="lead">Most people must take part in a program of support for 18 months in the 3 years before they claim. You do not need this if one Impairment Table gives you 20 points (a 'severe impairment'), or if the fast track applies.</p>
    <div class="field"><label class="lbl" for="prov">Your employment program</label>
     <select id="prov" data-k="prov"><option value="">Choose one</option><option value="wfa">Workforce Australia</option><option value="iea">Inclusive Employment Australia</option><option value="des">Disability Employment Services (before November 2025)</option><option value="ade">Australian Disability Enterprise (supported employment)</option><option value="pp">Parent Pathways or ParentsNext</option><option value="raes">Remote Australia Employment Service or CDP</option><option value="other">Another government-funded program</option><option value="none">I am not in a program</option></select></div>
    <div class="field"><label class="lbl" for="months">Months you took part actively in the last 3 years</label>
-    <span class="hint">Do not count months with an exemption, a suspension, or no contact with your provider. Your provider can give you your record.</span>
+    <span class="hint">Do not count months with an exemption, a suspension or no contact with your provider. Your provider can give you your record.</span>
     <input id="months" data-k="months" type="number" min="0" max="36" inputmode="numeric" style="max-width:12rem"></div>
    <fieldset><legend>Did your program stop early only because your condition stopped you improving?</legend>
     <div class="opts"><label><input type="radio" name="early" data-k="early" value="no">No</label><label><input type="radio" name="early" data-k="early" value="yes">Yes</label><label><input type="radio" name="early" data-k="early" value="unsure">Not sure</label></div>
@@ -339,7 +342,7 @@ html.solid .exbar{background:var(--warnbg)}
    <p class="lead">Add your medical documents: GP letters, specialist reports, scan reports and old Centrelink letters. Claude reads them when it writes your strategy. They are not saved.</p>
    <div class="drop" id="drop">
     <p style="margin:0 0 12px"><b>Drag files here, or choose them.</b><br><span class="small">PDF, text files and photos of pages (JPG, PNG, WebP).</span></p>
-    <label class="btn pri" for="file" style="display:inline-block">Choose files</label>
+    <label class="btn pri" for="file" style="display:inline-block">Choose Files</label>
     <input id="file" type="file" multiple accept=".pdf,.txt,.md,application/pdf,text/plain,image/jpeg,image/png,image/webp,image/gif" class="sr">
    </div>
    <p class="small" id="imgNote"></p>
@@ -351,35 +354,35 @@ html.solid .exbar{background:var(--warnbg)}
 
   <section class="step" data-step="8" aria-labelledby="h8s" hidden>
    <h2 id="h8s" tabindex="-1">Your Plan</h2>
-   <p class="lead">This is how your answers line up against each legal test. It is an estimate from your answers. Centrelink decides from your evidence.</p>
+   <p class="lead">This shows your answers against each legal test. It is an estimate from your answers. Centrelink decides from your evidence.</p>
    <div id="plan"></div>
    <div class="ai" id="ai">
     <h3>Claim Strategy From Claude</h3>
-    <p style="margin:0">Claude reads your answers and documents against the law, then writes a strategy: a rating for each test, what to ask each doctor, and your next steps.</p>
+    <p style="margin:0">Claude checks your answers and documents against the law. Then it writes a rating for each test, what to ask each doctor and your next steps.</p>
     <p class="small" id="aiNote">Checking if Claude is available here.</p>
-    <div class="exp"><button type="button" class="btn pri" id="aiGo" hidden>Write my strategy</button><button type="button" class="btn bad" id="aiStop" hidden>Stop</button></div>
+    <div class="exp"><button type="button" class="btn pri" id="aiGo" hidden>Write My Strategy</button><button type="button" class="btn bad" id="aiStop" hidden>Stop</button></div>
     <p class="status" id="aiStatus" role="status"></p>
     <div class="out" id="aiOut"></div>
    </div>
-   <div class="exp"><button type="button" class="btn" id="dl" hidden>Download the plan</button><button type="button" class="btn" id="cp">Copy the plan</button><button type="button" class="btn" id="pr" hidden>Print</button></div>
+   <div class="exp"><button type="button" class="btn" id="dl" hidden>Download The Plan</button><button type="button" class="btn" id="cp">Copy The Plan</button><button type="button" class="btn" id="pr" hidden>Print</button></div>
    <p class="status" id="expStatus" role="status"></p>
    <textarea id="cpBox" readonly hidden aria-label="Plan text to copy"></textarea>
-   <div class="nav"><button class="btn" data-go="7">Back</button><button class="btn" data-go="1">Start again from step 1</button></div>
+   <div class="nav"><button class="btn" data-go="7">Back</button><button class="btn" data-go="1">Start Again From Step 1</button></div>
   </section>
  </main>
 
  <aside class="board" aria-label="Your claim against the law">
   <div class="bcard">
-   <h2>Your Claim Against the Law</h2>
+   <h2>Your Claim Against The Law</h2>
    <p>Updates as you answer.</p>
    <div id="tests"></div>
    <div class="meter">
-    <div class="mtop"><span>Impairment points</span><span><span class="big" id="ptsBig">0</span> of 20</span></div>
+    <div class="mtop"><span>Impairment Points</span><span><span class="big" id="ptsBig">0</span> of 20</span></div>
     <div class="bar" id="bar" role="img" aria-label="Impairment points"></div>
     <div class="mlab"><span>0</span><span id="mMax">30</span></div>
     <ul class="legend" id="legend"></ul>
    </div>
-   <b>Next actions</b>
+   <b>Next Actions</b>
    <ol class="next" id="next"></ol>
   </div>
  </aside>
@@ -387,15 +390,17 @@ html.solid .exbar{background:var(--warnbg)}
 
 <section class="band alt" id="law" aria-labelledby="lawh">
  <div class="wrap">
-  <h2 id="lawh">How the Law Works</h2>
-  <p style="max-width:70ch;margin:0 0 18px">Centrelink must apply section 94 of the Social Security Act 1991. A claim succeeds only if it meets every test below.</p>
-  <div class="cols">
+  <h2 id="lawh">How The Law Works</h2>
+  <p style="max-width:70ch;margin:0 0 18px">Centrelink must apply section 94 of the Social Security Act 1991. A claim succeeds only if it meets all 4 tests.</p>
+  <details><summary><h3>The 4 Legal Tests</h3></summary>
+  <div class="cols" style="margin-bottom:14px">
    <div class="tcard"><h3>1. Basic Rules</h3><p>You are 15 years and 9 months or older and under Age Pension age (67). You meet the residence rules. You meet the income and assets tests.</p></div>
    <div class="tcard"><h3>2. Impairment Points</h3><p>Your conditions give 20 points or more under the Impairment Tables (2023). Each condition must be diagnosed, reasonably treated, stabilised and likely to last more than 2 years.</p></div>
-   <div class="tcard"><h3>3. Inability to Work</h3><p>Your condition stops you working 15 hours or more each week in the next 2 years. Training also cannot get you there in 2 years.</p></div>
-   <div class="tcard"><h3>4. Program of Support</h3><p>18 months of active participation in the 36 months before you claim. Not needed if one table gives you 20 points (s 94(3B)).</p></div>
+   <div class="tcard"><h3>3. Inability To Work</h3><p>Your condition stops you working 15 hours or more each week in the next 2 years. Training also cannot get you there in 2 years.</p></div>
+   <div class="tcard"><h3>4. Program Of Support</h3><p>You took part actively for 18 months in the 36 months before you claim. This is not necessary if one table gives you 20 points (s 94(3B)).</p></div>
   </div>
-  <details><summary>Key rules that decide many claims</summary>
+  </details>
+  <details><summary><h3>Key Rules That Decide Many Claims</h3></summary>
    <ul>
     <li><b>The assessment window.</b> Centrelink judges your condition on the day you claim and in the 13 weeks after. Later evidence counts only if it shows your condition in that window. If you get worse later, make a new claim (Social Security (Administration) Act 1999, Schedule 2; Re Bobera [2012] AATA 922).</li>
     <li><b>The claim date.</b> If you contact Centrelink and then lodge within 14 days, the claim date can be the date of contact (Social Security (Administration) Act 1999, s 13).</li>
@@ -407,10 +412,10 @@ html.solid .exbar{background:var(--warnbg)}
     <li><b>The assessment report is not the final word.</b> A Job Capacity Assessment is a recommendation. A tribunal can prefer your treating doctors' evidence (Re Eid [2013] AATA 558).</li>
    </ul>
   </details>
-  <details><summary>The 15 Impairment Tables</summary>
+  <details><summary><h3>The 15 Impairment Tables</h3></summary>
    <div class="scroll"><table class="stack"><thead><tr><th>Table</th><th>Used when a condition affects</th></tr></thead><tbody id="tblRef"></tbody></table></div>
   </details>
-  <details><summary>Medical evidence that Centrelink needs</summary>
+  <details><summary><h3>Medical Evidence That Centrelink Needs</h3></summary>
    <ul>
     <li>Each document gives the diagnosis, the date of diagnosis, current symptoms, past, current and planned treatment, the effect on your day, and the health professional's name, qualification and contact details.</li>
     <li>Your own statements are not medical evidence. Centrelink does not get the evidence for you.</li>
@@ -425,9 +430,9 @@ html.solid .exbar{background:var(--warnbg)}
 
 <section class="band" aria-labelledby="helph">
  <div class="wrap">
-  <h2 id="helph">If Centrelink Says No, and Where to Get Help</h2>
+  <h2 id="helph">If Centrelink Says No, And Where To Get Help</h2>
   <div class="cols">
-   <div class="tcard"><h3>Ask for an Explanation</h3><p>Call Centrelink and ask why. Ask for the Job Capacity Assessment report and the points for each table.</p></div>
+   <div class="tcard"><h3>Ask For An Explanation</h3><p>Call Centrelink and ask why. Ask for the Job Capacity Assessment report and the points for each table.</p></div>
    <div class="tcard"><h3>Formal Review</h3><p>An Authorised Review Officer looks at the decision again. It is free. Ask within 13 weeks to keep your pay from the claim date.</p></div>
    <div class="tcard"><h3>Administrative Review Tribunal</h3><p>Apply after the formal review. There is no fee. Apply within 13 weeks for backpay. Phone 1800 228 333.</p></div>
   </div>
@@ -437,7 +442,7 @@ html.solid .exbar{background:var(--warnbg)}
    <tr><td data-l="Help">Victoria Legal Aid</td><td data-l="What it does">Free legal information about DSP, with a claim checklist</td><td data-l="Contact"><a href="https://www.legalaid.vic.gov.au/disability-support-pension">legalaid.vic.gov.au</a></td></tr>
    <tr><td data-l="Help">Administrative Review Tribunal</td><td data-l="What it does">Reviews Centrelink decisions after a formal review</td><td data-l="Contact" class="num">1800 228 333</td></tr>
   </tbody></table></div>
-  <details><summary>Sources (law checked Thursday 3 December 2026)</summary>
+  <details><summary><h3>Sources (Law Checked Thursday 3 December 2026)</h3></summary>
    <ul class="small">
     <li><a href="https://www.legislation.gov.au/F2023L00188/asmade/text">Social Security (Tables for the Assessment of Work-related Impairment for Disability Support Pension) Determination 2023</a></li>
     <li><a href="https://www.legislation.gov.au/F2026L00378/asmade/text">Social Security (Requirements and Guidelines for Disability Support Pension Active Participation) Determination 2026</a></li>
@@ -477,7 +482,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const newCond=()=>({id:uid(),name:'',table:'',by:'',lasts:'',treat:'',level:'',ev:[],evDate:''});
 const blank=()=>({age:'',res:'',pay:'',manifest:[],conds:[newCond()],working:'',hours:'',can15:'',retrain:'',prov:'',months:'',early:'',stuck:'',last:'',lastDate:'',lastReason:'',paste:''});
 let S=blank(), DOCS=[], STRAT=null, STEP=1, SAMPLE=null, LIMITS=null, DL=null, ctl=null;
-const STEPS=['About you','Fast track','Conditions','Work','Program of support','Last claim','Documents','Your plan'];
+const STEPS=['About You','Fast Track','Conditions','Work','Program Of Support','Last Claim','Documents','Your Plan'];
 
 function monthsSince(ym){if(!/^\d{4}-\d{2}$/.test(ym||''))return null;const[y,m]=ym.split('-').map(Number);const t=new Date();return(t.getFullYear()-y)*12+(t.getMonth()+1-m);}
 function daysSince(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return null;const[y,m,dd]=d.split('-').map(Number);const a=new Date(y,m-1,dd);const t=new Date();t.setHours(0,0,0,0);return Math.round((t-a)/864e5);}
@@ -577,7 +582,7 @@ function evaluate(){
 const TESTS=[['rules','Basic rules'],['imp','Impairment points'],['work','Inability to work'],['pos','Program of support']];
 function renderBoard(R){
  $('#tests').innerHTML=TESTS.map(([k,name])=>{const t=R[k];return`<div class="test s-${t.state}">${icon(t.state)}<b>${esc(name)}: <span class="word">${WORD[t.state]}</span></b><span>${esc(t.head)}</span></div>`}).join('');
- $('#mini').innerHTML=TESTS.map(([k,name])=>`<span class="chip s-${R[k].state}">${icon(R[k].state)}${esc(name.split(' ')[0])}: ${WORD[R[k].state]}</span>`).join('')+'<button type="button" class="seeplan" data-go="8">See the plan</button>';
+ $('#mini').innerHTML=TESTS.map(([k,name])=>`<span class="chip s-${R[k].state}">${icon(R[k].state)}${esc(name.split(' ')[0])}: ${WORD[R[k].state]}</span>`).join('')+'<button type="button" class="seeplan" data-go="8">See The Plan</button>';
  const ents=Object.entries(R.tables).filter(([,v])=>v>0).sort((a,b)=>a[0]-b[0]);
  const max=Math.max(30,R.total+5);
  $('#ptsBig').textContent=R.total;$('#mMax').textContent=max;
@@ -704,7 +709,7 @@ $('#aiGo').onclick=async()=>{if(!SAMPLE)return;const go=$('#aiGo'),stop=$('#aiSt
  const opts={modelTier:'complex',signal:ctl.signal};if(imgs.length)opts.images=imgs;
  try{const data=await SAMPLE.json(buildPrompt(imgs.length),opts);STRAT=data;renderStrategy(data);st.textContent='Done. Your strategy is below.';}
  catch(e){const code=e&&e.code;if(code==='cancelled')st.textContent='Stopped.';else{st.textContent=aiMsg(code);if(code==='invalid_json'&&e.text){const pre=document.createElement('pre');pre.className='raw';pre.textContent=e.text;$('#aiOut').append(pre);}if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(code))go.hidden=true;}}
- finally{delete st.dataset.busy;go.disabled=false;stop.hidden=true;go.textContent='Write my strategy again';}};
+ finally{delete st.dataset.busy;go.disabled=false;stop.hidden=true;go.textContent='Write My Strategy Again';}};
 $('#aiStop').onclick=()=>ctl?.abort();
 
 /* export */
@@ -716,7 +721,7 @@ function planText(){const r=evaluate();const L=['DSP CLAIM PLAN','Made with the 
  const d=STRAT;if(d&&typeof d==='object'){L.push('CLAIM STRATEGY FROM CLAUDE');if(d.summary)L.push(String(d.summary),'');(Array.isArray(d.tests)?d.tests:[]).forEach(t=>{L.push(`${t.name}: ${t.rating}`,String(t.why||''));(Array.isArray(t.fix)?t.fix:[]).forEach(f=>L.push('- '+f));L.push('');});(Array.isArray(d.conditions)?d.conditions:[]).forEach(c=>L.push(`- ${c.condition} (${c.table}): likely ${c.likelyPoints}. ${c.why||''} ${(Array.isArray(c.evidenceGaps)?c.evidenceGaps:[]).map(g=>'Gap: '+g).join(' ')}`));[['What to ask your doctors',d.doctorRequests],['Your steps',d.steps],['Risks to watch',d.risks],['About your documents',d.documentNotes]].forEach(([t,a])=>{if(Array.isArray(a)&&a.length)L.push('',t.toUpperCase(),...a.map(x=>'- '+x));});if(d.reviewAdvice)L.push('','YOUR EARLIER CLAIM',String(d.reviewAdvice));L.push('');}
  L.push('HELP','Centrelink disability line: 132 717','Disability Gateway (free advocates): 1800 643 787','Administrative Review Tribunal: 1800 228 333','Victoria Legal Aid: https://www.legalaid.vic.gov.au/disability-support-pension');return L.join('\n');}
 const xs=$('#expStatus');
-$('#dl').onclick=async()=>{const txt=planText();try{if(DL){await DL.save({filename:'DSP Claim Plan.txt',data:txt});xs.textContent='Saved.';}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='DSP Claim Plan.txt';document.body.append(a);a.click();a.remove();xs.textContent='Downloaded.';}}catch(e){xs.textContent=e&&e.code==='declined'?'Download cancelled.':'The download did not work. Use Copy the plan instead.';}};
+$('#dl').onclick=async()=>{const txt=planText();try{if(DL){await DL.save({filename:'DSP Claim Plan.txt',data:txt});xs.textContent='Saved.';}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='DSP Claim Plan.txt';document.body.append(a);a.click();a.remove();xs.textContent='Downloaded.';}}catch(e){xs.textContent=e&&e.code==='declined'?'Download cancelled.':'The download did not work. Use Copy The Plan instead.';}};
 $('#cp').onclick=async()=>{const txt=planText();try{await navigator.clipboard.writeText(txt);xs.textContent='Copied. Paste it into an email or a document.';$('#cpBox').hidden=true;}catch(e){const b=$('#cpBox');b.hidden=false;b.value=txt;b.style.minHeight='260px';b.focus();b.select();xs.textContent='Copy did not work here. The plan is in the box below. Select it and copy it.';}};
 $('#pr').onclick=()=>{try{window.print();}catch(e){}};
 if(window.top===window.self)$('#pr').hidden=false;
@@ -726,7 +731,7 @@ const root=document.documentElement,THEME0=root.getAttribute('data-theme');
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let theme=store.get('dspTheme')||'auto',size=Number(store.get('dspSize'))||1;
 function applyTheme(){if(theme==='auto'){THEME0?root.setAttribute('data-theme',THEME0):root.removeAttribute('data-theme');}else root.setAttribute('data-theme',theme);$('#tTheme').textContent='Theme: '+{auto:'Auto',light:'Light',dark:'Dark'}[theme];}
-function applySize(){root.classList.toggle('t2',size===2);root.classList.toggle('t3',size===3);$('#tSize').textContent='Text size: '+['','Normal','Large','Larger'][size];}
+function applySize(){root.classList.toggle('t2',size===2);root.classList.toggle('t3',size===3);$('#tSize').textContent='Text Size: '+['','Normal','Large','Larger'][size];}
 const noGlass=window.matchMedia&&matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches;
 let glass=store.get('dspGlass')||(noGlass?'off':'on');
 function applyGlass(){root.classList.toggle('solid',glass==='off');$('#tGlass').textContent='Glass: '+(glass==='on'?'On':'Off');}

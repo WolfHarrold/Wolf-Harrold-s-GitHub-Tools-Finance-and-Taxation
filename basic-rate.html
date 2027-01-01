@@ -81,12 +81,12 @@ td, .money, .num { font-variant-numeric: tabular-nums; }
 /* ---------- jump bar ---------- */
 .jump { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .jump-in { display: flex; gap: 6px; padding-block: 10px; overflow-x: auto; scrollbar-width: none; }
-.jump a { flex: 1 0 auto; text-align: center; color: var(--ink-2); font: 700 15px var(--f-body); padding: 10px 14px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.jump a { flex: 1 0 auto; min-height: 38px; text-align: center; color: var(--ink-2); font: 700 15px var(--f-body); padding: 7px 11px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .jump a .tn { font-family: var(--f-mono); font-size: 11px; font-weight: 600; opacity: .7; }
 .jump a:hover { background: var(--surface-2); color: var(--ink); }
 .jump a.on { background: var(--ink); color: var(--bg); }
 .jump a.on .tn { color: var(--gold); opacity: 1; }
-@media (max-width: 480px) { .jump a { padding: 10px 8px; font-size: 14px; } .jump a .tn { display: none; } }
+@media (max-width: 480px) { .jump a { padding: 7px 7px; font-size: 14px; } .jump a .tn { display: none; } }
 
 /* ---------- panels ---------- */
 main { padding-block: 26px 60px; display: grid; gap: 54px; }
@@ -103,7 +103,7 @@ main { padding-block: 26px 60px; display: grid; gap: 54px; }
 @media (max-width: 900px) { .split { grid-template-columns: minmax(0,1fr); } .stick { position: static; } }
 
 /* ---------- buttons ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 700 15px var(--f-body); cursor: pointer; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 7px 13px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 700 15px var(--f-body); cursor: pointer; text-decoration: none; }
 .btn:hover { border-color: var(--ink-2); }
 .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .btn.primary:hover { filter: brightness(1.08); }
@@ -135,7 +135,7 @@ select:disabled { opacity: .7; }
 .money-in { position: relative; }
 .money-in::before { content: "$"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; pointer-events: none; }
 .money-in input { padding-left: 26px; }
-.toggle { display: flex; gap: 10px; align-items: center; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-weight: 700; font-size: 14.5px; }
+.toggle { display: flex; gap: 10px; align-items: center; min-height: 38px; padding: 5px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-weight: 700; font-size: 14.5px; }
 .toggle input { width: 20px; height: 20px; accent-color: var(--brand); margin: 0; flex: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink-2); font: 700 13px var(--f-body); font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
@@ -226,6 +226,17 @@ tr.on td { background: var(--gold-soft); }
 .foot { padding-block: 26px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; display: grid; gap: 10px; }
 .foot ul { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; }
 .print-only { display: none; }
+/* page notes: closed sections at the bottom, styled like the FAQ rows */
+.notes { display: grid; gap: 8px; }
+.notes > details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; }
+.notes summary { cursor: pointer; list-style: none; min-height: 48px; display: grid; grid-template-columns: minmax(0,1fr) 20px; gap: 12px; align-items: center; }
+.notes summary::-webkit-details-marker { display: none; }
+.notes summary::after { content: "+"; font-family: var(--f-mono); font-size: 20px; color: var(--muted); text-align: center; }
+.notes details[open] summary::after { content: "–"; }
+.notes details[open] summary { border-bottom: 1px solid var(--line); }
+.notes summary h2 { font-family: var(--f-display); font-stretch: 106%; font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+.notes details > :not(summary) { margin-block: 12px; }
+.foot .vis { color: var(--ink-2); }
 .brand .owner { display: block; font-size: clamp(.95rem, 2.4vw, 1.12rem); font-stretch: 112%; font-weight: 800; letter-spacing: .06em; color: var(--brand); line-height: 1.2; margin-bottom: 8px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
@@ -249,7 +260,7 @@ tr.on td { background: var(--gold-soft); }
 <header class="top">
   <div class="wrap top-in">
     <div>
-      <a class="back" href="index.html">← Finance and Taxation</a>
+      <a class="back" href="index.html">← Finance And Taxation</a>
       <h1 class="brand"><span class="owner">Wolf Harrold's GitHub Tools<span class="vh"> - </span></span>Basic <span class="yr">rate</span></h1>
       <p class="sub">Work out a Centrelink payment rate. The tool applies the income test, the assets test, deeming, the Work Bonus and Rent Assistance.</p>
       <div class="badges">
@@ -260,7 +271,7 @@ tr.on td { background: var(--gold-soft); }
     </div>
     <div class="top-meta">
       <span class="deadline"><b>20 Mar</b> next rate change</span>
-      <button class="ghost" id="themeBtn" type="button">Dim mode</button>
+      <button class="ghost" id="themeBtn" type="button">Dim Mode</button>
     </div>
   </div>
 </header>
@@ -280,7 +291,7 @@ tr.on td { background: var(--gold-soft); }
 <section class="panel" id="calc">
   <div class="panel-head">
     <span class="eyebrow">Centrelink · basic rate of payment</span>
-    <h2>How much is paid each fortnight?</h2>
+    <h2>How Much Is Paid Each Fortnight?</h2>
     <p class="lede">Choose the payment. Enter income and assets for one fortnight, before tax. The rate updates as you type.</p>
   </div>
   <div class="print-only" id="printInputs"></div>
@@ -288,7 +299,7 @@ tr.on td { background: var(--gold-soft); }
     <form class="box formbox" id="brForm" autocomplete="off">
       <div class="examples" id="exampleBar" hidden>
         <span>Example figures: a single JobSeeker renter who earns $300 a fortnight.</span>
-        <button class="btn small" type="button" id="clearExample">Clear example</button>
+        <button class="btn small" type="button" id="clearExample">Clear Example</button>
       </div>
 
       <fieldset>
@@ -395,17 +406,17 @@ tr.on td { background: var(--gold-soft); }
         <button class="btn" type="button" id="aCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>CSV</button>
         <button class="btn" type="button" id="aEmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</button>
         <button class="btn" type="button" id="aPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>Print</button>
-        <button class="btn primary" type="button" id="aBudget">Add to my budget</button>
+        <button class="btn primary" type="button" id="aBudget">Add To My Budget</button>
       </div>
       <div class="box" style="display:grid; gap:14px">
-        <h3>How the rate is worked out</h3>
+        <h3>How The Rate Is Worked Out</h3>
         <div class="lines" id="brLines"></div>
         <div class="rates">
           <div class="rate"><b id="brCut">$0</b><span id="brCutL">Payment stops at this pay from work</span></div>
           <div class="rate"><b id="brKeep">$0</b><span>Kept from $100 more pay</span></div>
         </div>
         <details class="more" open>
-          <summary>Income test for this payment</summary>
+          <summary>Income Test For This Payment</summary>
           <div class="tablewrap"><table><thead><tr><th>Income per fortnight</th><th class="r">Payment reduces by</th></tr></thead><tbody id="brBands"></tbody></table></div>
         </details>
         <p class="small" id="brNote"></p>
@@ -418,7 +429,7 @@ tr.on td { background: var(--gold-soft); }
 <section class="panel" id="rates">
   <div class="panel-head">
     <span class="eyebrow">DSS Social Security Payment Parameters · 20 Sep 2026</span>
-    <h2>Rates and limits</h2>
+    <h2>Rates And Limits</h2>
     <p class="lede">Maximum rates per fortnight from 20 September 2026. Income free areas and asset limits from 1 July 2026. Rates change again on 20 March 2027.</p>
   </div>
   <div class="tablewrap">
@@ -440,7 +451,7 @@ tr.on td { background: var(--gold-soft); }
   <p class="small">Supplements are the Pension Supplement, Energy Supplement and Pharmaceutical Allowance that apply to each rate. The Work Bonus takes the first $300 a fortnight of work pay out of the pension income test.</p>
   <div class="grid2">
     <div class="box" style="display:grid; gap:12px">
-      <h3>Assets test · from 1 July 2026</h3>
+      <h3>Assets Test · From 1 July 2026</h3>
       <div class="tablewrap"><table><thead><tr><th></th><th class="r">Homeowner</th><th class="r">Non-homeowner</th></tr></thead><tbody>
         <tr><td>Single</td><td class="r">$333,000</td><td class="r">$600,000</td></tr>
         <tr><td>Couple, combined</td><td class="r">$499,000</td><td class="r">$766,000</td></tr>
@@ -448,7 +459,7 @@ tr.on td { background: var(--gold-soft); }
       <p class="small">Allowances (JobSeeker, Parenting Payment) stop above these limits. Pensions reduce by $3 a fortnight for each $1,000 over (couples $1.50 each). Pensions stop at $745,750 single homeowner, $1,012,750 single non-homeowner, $1,121,000 couple homeowner and $1,388,000 couple non-homeowner.</p>
     </div>
     <div class="box" style="display:grid; gap:12px">
-      <h3>Rent Assistance · from 20 Sep 2026</h3>
+      <h3>Rent Assistance · From 20 Sep 2026</h3>
       <div class="tablewrap"><table><thead><tr><th></th><th class="r">Rent above</th><th class="r">Maximum</th></tr></thead><tbody>
         <tr><td>Single</td><td class="r">$157.80</td><td class="r">$223.80</td></tr>
         <tr><td>Single sharer</td><td class="r">$157.80</td><td class="r">$149.20</td></tr>
@@ -461,7 +472,7 @@ tr.on td { background: var(--gold-soft); }
       <p class="small">Rent Assistance pays 75c for each dollar of rent above the threshold, up to the maximum.</p>
     </div>
     <div class="box" style="display:grid; gap:12px">
-      <h3>Deeming · from 20 Sep 2026</h3>
+      <h3>Deeming · From 20 Sep 2026</h3>
       <div class="tablewrap"><table><thead><tr><th></th><th class="r">1.75% on the first</th><th class="r">3.75% above</th></tr></thead><tbody>
         <tr><td>Single</td><td class="r">$66,800</td><td class="r">$66,800</td></tr>
         <tr><td>Pensioner couple, combined</td><td class="r">$110,600</td><td class="r">$110,600</td></tr>
@@ -476,12 +487,12 @@ tr.on td { background: var(--gold-soft); }
 <section class="panel" id="saved">
   <div class="panel-head">
     <span class="eyebrow">Saved results · this device</span>
-    <h2>Saved results</h2>
+    <h2>Saved Results</h2>
     <p class="lede">Press <b>Save</b> on a result to keep it here. The Finance and Taxation page shows the same list in its Saved tab.</p>
   </div>
   <div class="btn-row">
-    <button class="btn small" type="button" id="hCsv">Export all as CSV</button>
-    <button class="btn small" type="button" id="hClear">Clear saved results</button>
+    <button class="btn small" type="button" id="hCsv">Export All As CSV</button>
+    <button class="btn small" type="button" id="hClear">Clear Saved Results</button>
   </div>
   <div id="hConfirm" hidden></div>
   <div class="hist" id="hist"></div>
@@ -491,7 +502,7 @@ tr.on td { background: var(--gold-soft); }
 <section class="panel" id="faq">
   <div class="panel-head">
     <span class="eyebrow">Questions</span>
-    <h2>Common questions</h2>
+    <h2>Common Questions</h2>
   </div>
   <div class="faq">
     <details><summary>What is the "basic rate"?</summary><div class="a"><p>The basic rate is the core part of a payment before supplements. Centrelink adds supplements, such as the Energy Supplement and Pension Supplement, to make the maximum rate. The income test and assets test then reduce the maximum rate. This tool shows each part.</p></div></details>
@@ -504,11 +515,14 @@ tr.on td { background: var(--gold-soft); }
   </div>
 </section>
 
-<section class="panel" id="how">
-  <div class="panel-head">
-    <span class="eyebrow">Method</span>
-    <h2>How this calculator works</h2>
-  </div>
+
+
+</main>
+
+<footer class="wrap foot">
+  <p class="vis"><b>Estimate only.</b> This is not financial advice. Centrelink decides the actual rate. Check with the <a href="https://www.servicesaustralia.gov.au/payment-and-service-finder" target="_blank" rel="noopener">Payment and Service Finder</a> or your Centrelink online account.</p>
+  <div class="notes">
+  <details id="how"><summary><h2>How This Calculator Works</h2></summary>
   <div class="grid2">
     <div class="box" style="display:grid; gap:12px">
       <h3>Steps</h3>
@@ -521,7 +535,7 @@ tr.on td { background: var(--gold-soft); }
       </ol>
     </div>
     <div class="box" style="display:grid; gap:12px">
-      <h3>Not included</h3>
+      <h3>Not Included</h3>
       <ul class="plain">
         <li>Youth Allowance, Austudy, ABSTUDY and Special Benefit</li>
         <li>Waiting periods and the Income Maintenance Period</li>
@@ -532,24 +546,25 @@ tr.on td { background: var(--gold-soft); }
       </ul>
     </div>
   </div>
-</section>
-
-</main>
-
-<footer class="wrap foot">
-  <p><b>Estimate only.</b> This is not financial advice. Centrelink decides the actual rate. Check with the <a href="https://www.servicesaustralia.gov.au/payment-and-service-finder" target="_blank" rel="noopener">Payment and Service Finder</a> or your Centrelink online account.</p>
-  <p><b>Your figures stay on your device.</b> They are saved in your browser only. Figures checked 13 October 2026 against:</p>
+</details>
+  <details><summary><h2>About Your Data</h2></summary>
+  <p><b>Your figures stay on your device.</b> They are saved in your browser only.</p>
+  </details>
+  <details><summary><h2>Sources</h2></summary>
+  <p>Figures checked 13 October 2026 against:</p>
   <ul>
     <li><a href="https://www.dss.gov.au/system/files/documents/2026-08/rates-list-20-september-2026.pdf" target="_blank" rel="noopener">DSS Social Security Payment Parameters, 20 September 2026</a></li>
     <li><a href="https://www.servicesaustralia.gov.au/individuals/services/centrelink/jobseeker-payment/how-much-you-can-get/income-and-assets-tests" target="_blank" rel="noopener">Services Australia: JobSeeker income and assets tests</a> · <a href="https://www.servicesaustralia.gov.au/individuals/services/centrelink/parenting-payment/who-can-get-it/assets-test" target="_blank" rel="noopener">Parenting Payment assets test</a></li>
     <li><a href="https://www.servicesaustralia.gov.au/individuals/services/centrelink/work-bonus/how-it-works" target="_blank" rel="noopener">Services Australia: Work Bonus</a> · <a href="https://ministers.dss.gov.au/node/19221" target="_blank" rel="noopener">DSS: September 2026 indexation and deeming rates</a></li>
     <li><a href="https://guides.dss.gov.au/guide-social-security-law/4/3/4/10" target="_blank" rel="noopener">Guide to Social Security Law: Income Maintenance Period</a></li>
   </ul>
+  </details>
+  </div>
 </footer>
 
 <div class="livebar" id="livebar">
   <div><div class="lk" id="liveK">Fortnightly rate</div><div class="lv" id="liveV">$0</div></div>
-  <button type="button" id="liveBtn">See breakdown</button>
+  <button type="button" id="liveBtn">See Breakdown</button>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -730,7 +745,7 @@ function histAdd(entry) { const h = histGet(); h.unshift(Object.assign({ id: Dat
 /* ---------- theme ---------- */
 (function theme() {
   const root = document.documentElement;
-  const apply = m => { root.dataset.theme = m; $('#themeBtn').textContent = m === 'dark' ? 'Bright mode' : 'Dim mode'; };
+  const apply = m => { root.dataset.theme = m; $('#themeBtn').textContent = m === 'dark' ? 'Bright Mode' : 'Dim Mode'; };
   apply(store.get('theme', 'light'));
   $('#themeBtn').addEventListener('click', () => { const m = root.dataset.theme === 'dark' ? 'light' : 'dark'; apply(m); store.set('theme', m); });
 })();
@@ -910,7 +925,7 @@ window.addEventListener('beforeprint', () => {
   if (s.rel === 'couple') items.push(["Partner's pay from work", money2(s.pemp)], ["Partner's other income", money2(s.poth)]);
   items.push(['Bank, shares and investments', money(s.fin)], ['Other assets', money(s.ast)], ['Homeowner', s.home ? 'Yes' : 'No'], ['Rent per fortnight', s.rent ? money2(s.rentamt) : 'None']);
   if (P.kind === 'pen') items.push(['Work Bonus', s.wb ? 'Yes' : 'No']);
-  $('#printInputs').innerHTML = `<div class="box"><h3>Details used · printed ${esc(stamp())}</h3><div class="lines">${items.map(x => `<div class="line"><span class="lab">${esc(x[0])}</span><span class="val">${esc(x[1])}</span></div>`).join('')}</div></div>`;
+  $('#printInputs').innerHTML = `<div class="box"><h3>Details Used · Printed ${esc(stamp())}</h3><div class="lines">${items.map(x => `<div class="line"><span class="lab">${esc(x[0])}</span><span class="val">${esc(x[1])}</span></div>`).join('')}</div></div>`;
 });
 
 /* ---------- saved ---------- */
@@ -920,8 +935,8 @@ function renderHist() {
     <article class="hcard">
       <div class="hh"><span class="ht">${esc(e.title || e.tool)}</span><span class="hv">${esc(e.big || '')}</span>
         <span class="hm">${esc(e.tool || '')} · saved ${esc(e.at || '')}</span></div>
-      <details class="more"><summary>Show details</summary><div class="lines">${(e.lines || []).map(l => `<div class="line"><span class="lab">${esc(l[0])}</span><span class="val">${esc(l[1])}</span></div>`).join('')}</div></details>
-      <div class="btn-row"><button class="btn small" type="button" data-hcopy="${esc(e.id)}">Copy</button><button class="btn small" type="button" data-hdel="${esc(e.id)}">Delete</button>${e.page && e.page !== 'basic-rate.html' ? `<a class="btn small" href="${esc(e.page)}">Open tool</a>` : ''}</div>
+      <details class="more"><summary>Show Details</summary><div class="lines">${(e.lines || []).map(l => `<div class="line"><span class="lab">${esc(l[0])}</span><span class="val">${esc(l[1])}</span></div>`).join('')}</div></details>
+      <div class="btn-row"><button class="btn small" type="button" data-hcopy="${esc(e.id)}">Copy</button><button class="btn small" type="button" data-hdel="${esc(e.id)}">Delete</button>${e.page && e.page !== 'basic-rate.html' ? `<a class="btn small" href="${esc(e.page)}">Open Tool</a>` : ''}</div>
     </article>`).join('') : '<div class="empty">No saved results yet. Press <b>Save</b> on a result to keep it here.</div>';
   $('#hCsv').disabled = $('#hClear').disabled = !h.length;
 }
@@ -937,7 +952,7 @@ $('#hCsv').addEventListener('click', () => {
 });
 $('#hClear').addEventListener('click', () => {
   const c = $('#hConfirm');
-  c.innerHTML = `<div class="confirm"><span>Delete every saved result on this device?</span><button class="btn small" type="button" id="hYes">Delete all</button><button class="btn small" type="button" id="hNo">Keep them</button></div>`;
+  c.innerHTML = `<div class="confirm"><span>Delete every saved result on this device?</span><button class="btn small" type="button" id="hYes">Delete All</button><button class="btn small" type="button" id="hNo">Keep Them</button></div>`;
   c.hidden = false;
   $('#hYes').onclick = () => { store.set('history', []); c.hidden = true; renderHist(); toast('Saved results cleared'); };
   $('#hNo').onclick = () => { c.hidden = true; };
